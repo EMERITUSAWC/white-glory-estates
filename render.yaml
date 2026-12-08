@@ -1,0 +1,36 @@
+# Staging blueprint for Render. Plans are set to free so nothing is charged by default.
+# Free limits that matter: the web service sleeps when idle, the free database expires after 30 days,
+# and uploaded photos and documents live on a disk that is wiped on every deploy until Cloudflare R2 is set up.
+# Raise the plans (starter web service, basic database) before real use. See docs/OPERATIONS.md.
+databases:
+  - name: white-glory-db
+    plan: free
+    postgresMajorVersion: "16"
+    region: frankfurt
+
+services:
+  - type: web
+    name: white-glory
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci && npm run build
+    # Free plans have no pre-deploy step, so the database is brought up to date as the site starts.
+    startCommand: npm run db:migrate && npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: white-glory-db
+          property: connectionString
+      - key: APP_SECRET
+        generateValue: true
+      - key: STAFF_2FA
+        value: required
+      - key: STORAGE_DRIVER
+        value: local
+      # Set to the address Render gives the service, for example https://white-glory.onrender.com
+      - key: APP_URL
+        sync: false

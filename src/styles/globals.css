@@ -1,0 +1,35 @@
+@import "tailwindcss";
+@import "@fontsource/cormorant-garamond/500.css";
+@import "@fontsource/cormorant-garamond/600.css";
+@import "@fontsource/cormorant-garamond/500-italic.css";
+@import "@fontsource-variable/hanken-grotesk";
+
+/* White Glory design tokens. Forest green leads; gold is used sparingly. */
+@theme {
+  --color-forest-950: #0f241a;
+  --color-forest-900: #163223;
+  --color-forest-800: #1f4430;
+  --color-forest-700: #2a5a40;
+  --color-forest-100: #e3ece6;
+  --color-ivory: #faf6ec;
+  --color-ivory-deep: #f1ead8;
+  --color-charcoal: #26292b;
+  --color-charcoal-soft: #5b6064;
+  --color-gold: #b8935a;
+  --color-gold-light: #d8bd8a;
+  --color-line: #ddd5c0;
+  --color-danger: #9b2c2c;
+
+  --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Hanken Grotesk Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html { background: var(--color-ivory); color: var(--color-charcoal); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; }
+
+:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

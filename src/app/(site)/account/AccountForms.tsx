@@ -1,0 +1,93 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState, useRef } from "react";
+import { ACCOUNT_CONSENT_TEXT } from "@/lib/customer/constants";
+import { btn, btnQuiet, field, label } from "@/components/ui";
+import { changePasswordAction, closeAccountAction, signInAction, signUpAction, updateProfileAction, type AccState } from "./actions";
+
+const msg = (s: AccState) =>
+  s?.error ? <p role="alert" className="rounded-md border border-danger/40 bg-white px-4 py-3 text-sm text-danger">{s.error}</p> : s?.ok ? <p role="status" className="rounded-md border border-forest-700/30 bg-forest-100 px-4 py-3 text-sm">{s.ok}</p> : null;
+
+export function SignInForm({ next }: { next: string }) {
+  const [state, run, pending] = useActionState(signInAction, undefined);
+  return (
+    <form action={run} className="space-y-4" noValidate>
+      {msg(state)}
+      <input type="hidden" name="next" value={state?.values?.next ?? next} />
+      <label className={label}>Email<input name="email" type="email" defaultValue={state?.values?.email} autoComplete="username" className={field} required /></label>
+      <label className={label}>Password<input name="password" type="password" autoComplete="current-password" className={field} required /></label>
+      <button disabled={pending} className={`${btn} w-full py-3 text-base`}>{pending ? "Signing in" : "Sign in"}</button>
+      <p className="text-sm text-charcoal-soft">New here? <Link className="underline underline-offset-4" href={`/account/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`}>Create an account</Link></p>
+    </form>
+  );
+}
+
+export function SignUpForm({ next }: { next: string }) {
+  const [state, run, pending] = useActionState(signUpAction, undefined);
+  const v = state?.values ?? {};
+  const openedAt = useRef(0);
+  return (
+    <form action={run} key={state?.values ? JSON.stringify(state.values).length : 0} className="space-y-4" noValidate>
+      {msg(state)}
+      <input type="hidden" name="next" value={v.next ?? next} />
+      <input type="hidden" name="t" defaultValue="" ref={(el) => { if (el) el.value = String(openedAt.current ||= Date.now()); }} />
+      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden"><label>Leave this empty<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
+      <label className={label}>Your name<input name="name" defaultValue={v.name} autoComplete="name" maxLength={100} className={field} required /></label>
+      <label className={label}>Email<input name="email" type="email" defaultValue={v.email} autoComplete="email" className={field} required /></label>
+      <label className={label}>Phone number, if you want to give one<input name="phone" defaultValue={v.phone} inputMode="tel" autoComplete="tel" placeholder="024 123 4567" className={field} /></label>
+      <label className={label}>Password
+        <input name="password" type="password" autoComplete="new-password" className={field} required />
+        <span className="mt-1 block text-xs text-charcoal-soft">At least 12 characters. A few words in a row work well.</span>
+      </label>
+      <label className={label}>Type the password again<input name="password2" type="password" autoComplete="new-password" className={field} required /></label>
+      <label className="flex items-start gap-3 text-sm">
+        <input type="checkbox" name="consent" value="yes" defaultChecked={v.consent === "yes"} className="mt-1 h-5 w-5" />
+        <span>{ACCOUNT_CONSENT_TEXT}</span>
+      </label>
+      <button disabled={pending} className={`${btn} w-full py-3 text-base`}>{pending ? "Creating" : "Create my account"}</button>
+      <p className="text-sm text-charcoal-soft">Already have an account? <Link className="underline underline-offset-4" href={`/account/login${next ? `?next=${encodeURIComponent(next)}` : ""}`}>Sign in</Link></p>
+    </form>
+  );
+}
+
+export function ProfileForm({ name, phone }: { name: string; phone: string }) {
+  const [state, run, pending] = useActionState(updateProfileAction, undefined);
+  const v = state?.values ?? { name, phone };
+  return (
+    <form action={run} key={state?.ok ?? JSON.stringify(state?.values ?? {})} className="space-y-3" noValidate>
+      {msg(state)}
+      <label className={label}>Name<input name="name" defaultValue={v.name} maxLength={100} className={field} required /></label>
+      <label className={label}>Phone number<input name="phone" defaultValue={v.phone} inputMode="tel" className={field} /></label>
+      <button disabled={pending} className={btn}>{pending ? "Saving" : "Save"}</button>
+    </form>
+  );
+}
+
+export function PasswordForm() {
+  const [state, run, pending] = useActionState(changePasswordAction, undefined);
+  return (
+    <form action={run} key={state?.ok ?? "p"} className="space-y-3" noValidate>
+      {msg(state)}
+      <label className={label}>Current password<input name="current" type="password" autoComplete="current-password" className={field} required /></label>
+      <label className={label}>New password<input name="next" type="password" autoComplete="new-password" className={field} required /></label>
+      <label className={label}>New password again<input name="next2" type="password" autoComplete="new-password" className={field} required /></label>
+      <button disabled={pending} className={btn}>{pending ? "Saving" : "Change password"}</button>
+    </form>
+  );
+}
+
+export function CloseForm() {
+  const [state, run, pending] = useActionState(closeAccountAction, undefined);
+  return (
+    <form action={run} className="space-y-3" noValidate>
+      {msg(state)}
+      <label className={label}>Your password<input name="password" type="password" autoComplete="current-password" className={field} required /></label>
+      <label className="flex items-start gap-3 text-sm">
+        <input type="checkbox" name="confirm" value="yes" className="mt-1 h-5 w-5" />
+        <span>I understand this closes my account for good and removes my saved properties.</span>
+      </label>
+      <button disabled={pending} className={`${btnQuiet} border-danger/50 text-danger`}>{pending ? "Closing" : "Close my account"}</button>
+    </form>
+  );
+}
