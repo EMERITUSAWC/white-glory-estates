@@ -16,7 +16,8 @@ services:
     region: frankfurt
     buildCommand: npm ci && npm run build
     # Free plans have no pre-deploy step, so the database is brought up to date as the site starts.
-    startCommand: npm run db:migrate && npm start
+    # db:bootstrap loads roles and permissions, and creates the first administrator only while SUPER_ADMIN_PASSWORD is set.
+    startCommand: npm run db:migrate && npm run db:bootstrap && npm start
     healthCheckPath: /healthz
     envVars:
       - key: NODE_VERSION
@@ -33,4 +34,13 @@ services:
         value: local
       # Set to the address Render gives the service, for example https://white-glory.onrender.com
       - key: APP_URL
+        sync: false
+      - key: SUPER_ADMIN_EMAIL
+        value: abagnawclem@gmail.com
+      - key: SUPER_ADMIN_NAME
+        value: Clement Wewotah Abagna
+      # The first password is temporary: it must be changed at first sign-in. Remove SUPER_ADMIN_PASSWORD once signed in.
+      - key: SUPER_ADMIN_TEMP
+        value: "1"
+      - key: SUPER_ADMIN_PASSWORD
         sync: false
