@@ -42,7 +42,6 @@ export function SetupPanel() {
       </div>
     );
   }
-  const groups = setup.secret.match(/.{1,4}/g)?.join(" ") ?? setup.secret;
   return (
     <div className="space-y-5">
       <ol className="list-decimal space-y-2 pl-5 text-sm">
@@ -52,7 +51,8 @@ export function SetupPanel() {
       </ol>
       <div className="rounded-md border border-line bg-white p-4">
         <p className="text-sm text-charcoal-soft">Setup key</p>
-        <p className="mt-1 select-all break-all font-mono text-lg tracking-wider">{groups}</p>
+        <p className="mt-1 select-all break-all font-mono text-lg">{setup.secret}</p>
+        <p className="mt-1 text-sm text-charcoal-soft">Type it with no spaces. It uses capital letters and the digits 2 to 7 only.</p>
         <p className="mt-3 text-sm">On the phone you will use? <a className="underline underline-offset-4" href={setup.uri}>Open it in your authenticator app</a>.</p>
       </div>
       <form action={confirm} className="space-y-3" noValidate>
