@@ -22,6 +22,7 @@ describe("site wording", () => {
     expect(t("card.beds", { n: 1 }, "en")).toBe("1 bed");
     expect(t("card.beds", { n: 3 }, "en")).toBe("3 beds");
     expect(t("card.beds", { n: 3 }, "fr")).toBe("3 chambres");
+    expect(t("results.count", { n: 1200, count: "1,200" }, "en")).toBe("1,200 properties");
   });
   it("chooses the language from the locale, English when there is no catalogue", () => {
     expect(siteLanguage("fr-CI")).toBe("fr");

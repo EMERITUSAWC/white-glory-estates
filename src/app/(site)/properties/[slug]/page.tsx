@@ -15,11 +15,12 @@ import { getProfile, isSaved } from "@/lib/customer/service";
 import { propertyIdByReference } from "@/lib/property/public";
 import { SaveButton } from "@/components/site/SaveButton";
 import { formatDate, formatNumber } from "@/lib/locale";
+import { t } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
-const LISTING_WORD = { sale: "For sale", rent: "To rent", lease: "To lease" } as const;
-const FURNISHING_WORD: Record<string, string> = { unfurnished: "Unfurnished", semi_furnished: "Semi-furnished", furnished: "Furnished" };
+const LISTING_WORD = { sale: "card.sale", rent: "card.rent", lease: "card.lease" } as const;
+const FURNISHING_WORD = { unfurnished: "prop.unfurnished", semi_furnished: "prop.semiFurnished", furnished: "prop.furnished" } as const;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -56,15 +57,15 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
     return link ? [{ id: m.id, provider: link.provider, watchUrl: link.watchUrl, embedUrl: link.embedUrl, caption: m.caption }] : [];
   });
   const facts: [string, string][] = [
-    ["Reference", p.reference],
-    ["Type", p.propertyTypeLabel],
-    ...(p.bedrooms ? [["Bedrooms", String(p.bedrooms)] as [string, string]] : []),
-    ...(p.bathrooms ? [["Bathrooms", String(p.bathrooms)] as [string, string]] : []),
-    ...(p.parkingSpaces ? [["Parking spaces", String(p.parkingSpaces)] as [string, string]] : []),
-    ...(p.buildingSizeSqm ? [["Building size", `${formatNumber(p.buildingSizeSqm)} m²`] as [string, string]] : []),
-    ...(p.landSizeSqm ? [["Land size", `${formatNumber(p.landSizeSqm)} m²`] as [string, string]] : []),
-    ...(p.furnishing ? [["Furnishing", FURNISHING_WORD[p.furnishing] ?? p.furnishing] as [string, string]] : []),
-    ...(p.postedAt ? [["Listed", formatDate(p.postedAt, "long")] as [string, string]] : []),
+    [t("prop.reference"), p.reference],
+    [t("prop.type"), p.propertyTypeLabel],
+    ...(p.bedrooms ? [[t("prop.bedrooms"), String(p.bedrooms)] as [string, string]] : []),
+    ...(p.bathrooms ? [[t("prop.bathrooms"), String(p.bathrooms)] as [string, string]] : []),
+    ...(p.parkingSpaces ? [[t("prop.parking"), String(p.parkingSpaces)] as [string, string]] : []),
+    ...(p.buildingSizeSqm ? [[t("prop.buildingSize"), `${formatNumber(p.buildingSizeSqm)} m²`] as [string, string]] : []),
+    ...(p.landSizeSqm ? [[t("prop.landSize"), `${formatNumber(p.landSizeSqm)} m²`] as [string, string]] : []),
+    ...(p.furnishing ? [[t("prop.furnishing"), p.furnishing in FURNISHING_WORD ? t(FURNISHING_WORD[p.furnishing as keyof typeof FURNISHING_WORD]) : p.furnishing] as [string, string]] : []),
+    ...(p.postedAt ? [[t("prop.listed"), formatDate(p.postedAt, "long")] as [string, string]] : []),
   ];
   const paragraphs = p.description.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
   const url = `${site.url}/properties/${p.slug}`;
@@ -72,21 +73,21 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
     <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(jsonLd(p, site.url)) }} />
       <nav aria-label="Breadcrumb" className="text-sm text-charcoal-soft">
-        <Link href="/" className="hover:underline">Home</Link> / <Link href="/properties" className="hover:underline">Properties</Link>
+        <Link href="/" className="hover:underline">{t("prop.home")}</Link> / <Link href="/properties" className="hover:underline">{t("prop.properties")}</Link>
       </nav>
       {p.closed && (
         <div role="status" className="mt-4 rounded-md border border-gold bg-ivory-deep px-5 py-4">
-          <p className="font-medium text-forest-800">This property has been {p.statusLabel?.toLowerCase()}.</p>
-          <p className="mt-1 text-sm text-charcoal-soft">It is shown here as a record of what we handle. You can still ask us about similar properties.</p>
+          <p className="font-medium text-forest-800">{t("prop.closedTitle", { status: p.statusLabel?.toLowerCase() ?? "" })}</p>
+          <p className="mt-1 text-sm text-charcoal-soft">{t("prop.closedText")}</p>
         </div>
       )}
       {!p.closed && p.statusLabel && (
         <div role="status" className="mt-4 rounded-md border border-gold bg-ivory-deep px-5 py-3 text-sm">
-          <span className="font-medium text-forest-800">{p.statusLabel}.</span> {p.status === "reserved" ? "Someone has reserved this property." : "An offer is being discussed on this property."} You can still ask us about it.
+          <span className="font-medium text-forest-800">{p.statusLabel}.</span> {p.status === "reserved" ? t("prop.reserved") : t("prop.underOffer")} {t("prop.stillAsk")}
         </div>
       )}
       <header className="mt-6">
-        <p className="text-sm font-medium text-gold">{LISTING_WORD[p.listingType]}</p>
+        <p className="text-sm font-medium text-gold">{t(LISTING_WORD[p.listingType])}</p>
         <h1 className="mt-1 text-4xl leading-tight text-forest-800 sm:text-5xl">{p.title}</h1>
         <p className="mt-2 text-charcoal-soft">{placeText(p)}</p>
       </header>
@@ -94,16 +95,16 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
         <div>
           <Gallery title={p.title} photos={photos} videos={videos} closed={p.closed} />
           <section className="mt-10">
-            <h2 className="text-3xl text-forest-800">About this property</h2>
+            <h2 className="text-3xl text-forest-800">{t("prop.about")}</h2>
             <div className="mt-3 max-w-prose space-y-4 leading-relaxed">
-              {paragraphs.map((t, n) => (
-                <p key={n}>{t}</p>
+              {paragraphs.map((para, n) => (
+                <p key={n}>{para}</p>
               ))}
             </div>
           </section>
           {p.features.length > 0 && (
             <section className="mt-10">
-              <h2 className="text-3xl text-forest-800">Features</h2>
+              <h2 className="text-3xl text-forest-800">{t("prop.features")}</h2>
               <ul className="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2">
                 {p.features.map((f) => (
                   <li key={f} className="border-b border-line py-2">{f}</li>
@@ -113,7 +114,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
           )}
           {p.land.length > 0 && (
             <section className="mt-10">
-              <h2 className="text-3xl text-forest-800">Land details</h2>
+              <h2 className="text-3xl text-forest-800">{t("prop.land")}</h2>
               <dl className="mt-3 divide-y divide-line border-y border-line">
                 {p.land.map((l) => (
                   <div key={l.label} className="grid gap-1 py-3 sm:grid-cols-[1fr_2fr]">
@@ -122,20 +123,20 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
                   </div>
                 ))}
               </dl>
-              <p className="mt-3 text-sm text-charcoal-soft">Land details are as given by the owner. They are not a legal check of ownership. Always have a lawyer and the Lands Commission confirm the title before you pay.</p>
+              <p className="mt-3 text-sm text-charcoal-soft">{t("prop.landNote")}</p>
             </section>
           )}
           <CheckedPanel v={p.verification} closed={p.closed} />
         </div>
         <aside className="lg:sticky lg:top-6 lg:self-start">
           <div className="rounded-lg border border-line bg-white p-6">
-            <p className="font-display text-4xl text-forest-800">{p.price ?? "Price on request"}</p>
+            <p className="font-display text-4xl text-forest-800">{p.price ?? t("card.onRequest")}</p>
             <div className="mt-5">
               <EnquiryLinks title={p.title} reference={p.reference} url={url} closed={p.closed} prefill={profile ? { name: profile.name, phone: profile.phone ?? "", email: profile.email } : undefined} />
             </div>
             <div className="mt-4">
               <SaveButton reference={p.reference} back={`/properties/${p.slug}`} saved={saved} />
-              {!profile && <p className="mt-2 text-center text-xs text-charcoal-soft">You will be asked to sign in or create a free account.</p>}
+              {!profile && <p className="mt-2 text-center text-xs text-charcoal-soft">{t("prop.saveNote")}</p>}
             </div>
           </div>
           <dl className="mt-6 divide-y divide-line rounded-lg border border-line bg-white px-6">
@@ -150,7 +151,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
       </div>
       {similar.length > 0 && (
         <section className="mt-16" aria-labelledby="similar">
-          <h2 id="similar" className="text-3xl text-forest-800">Similar properties</h2>
+          <h2 id="similar" className="text-3xl text-forest-800">{t("prop.similar")}</h2>
           <ul className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {similar.map((s) => (
               <li key={s.slug}><PropertyCard p={s} /></li>
