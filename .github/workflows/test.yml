@@ -1,0 +1,47 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: wg
+          POSTGRES_PASSWORD: wg_dev_only
+          POSTGRES_DB: white_glory_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U wg -d white_glory_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://wg:wg_dev_only@localhost:5432/white_glory_test
+      APP_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Tests (rebuild the test database, then every suite)
+        run: npm test
+      - name: Database schema matches the migrations
+        run: npx drizzle-kit check
+      - name: Production build
+        run: npm run build
+      - name: Known vulnerabilities in packages
+        run: npm audit --omit=dev --audit-level=high
