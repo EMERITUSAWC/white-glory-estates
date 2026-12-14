@@ -39,8 +39,11 @@ jobs:
         run: npm run lint
       - name: Tests (rebuild the test database, then every suite)
         run: npm test
-      - name: Database schema matches the migrations
-        run: npx drizzle-kit check
+      - name: Database schema matches the migrations (generating must find nothing new)
+        run: |
+          npx drizzle-kit check
+          npx drizzle-kit generate
+          test -z "$(git status --porcelain drizzle)" || { git status --porcelain drizzle; exit 1; }
       - name: Production build
         run: npm run build
       - name: Known vulnerabilities in packages
