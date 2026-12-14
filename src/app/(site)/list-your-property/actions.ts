@@ -5,6 +5,7 @@ import { db } from "@/db/client";
 import { SubmissionError, submitProperty, trackSubmission, type SubmissionInput } from "@/lib/submission/service";
 import { channelLive } from "@/lib/notify/providers";
 import { defaultCurrency } from "@/lib/locale";
+import { formatDate } from "@/lib/locale";
 
 export type OwnerFormState =
   | { error?: string; values?: Record<string, string>; done?: { reference: string; accessCode: string; emailed: boolean } }
@@ -57,12 +58,17 @@ export async function submitOwnerForm(_: OwnerFormState, f: FormData): Promise<O
   }
 }
 
-export type TrackState = { error?: string; values?: { reference: string }; result?: Awaited<ReturnType<typeof trackSubmission>> } | undefined;
+type Tracked = Awaited<ReturnType<typeof trackSubmission>>;
+export type TrackState =
+  | { error?: string; values?: { reference: string }; result?: Tracked & { receivedText: string; steps: (Tracked["steps"][number] & { atText: string })[] } }
+  | undefined;
 
 export async function trackOwnerForm(_: TrackState, f: FormData): Promise<TrackState> {
   const reference = text(f, "reference").slice(0, 30);
   try {
-    return { result: await trackSubmission(db, reference, text(f, "code").slice(0, 30), { ip: await ip() }), values: { reference } };
+    const r = await trackSubmission(db, reference, text(f, "code").slice(0, 30), { ip: await ip() });
+    // Dates are written out here, in the agency's time zone, because the form runs in the browser.
+    return { result: { ...r, receivedText: formatDate(r.receivedAt, "long"), steps: r.steps.map((s) => ({ ...s, atText: formatDate(s.at, "long") })) }, values: { reference } };
   } catch (e) {
     if (e instanceof SubmissionError) return { error: e.message, values: { reference } };
     console.error(e);

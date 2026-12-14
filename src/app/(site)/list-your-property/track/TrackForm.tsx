@@ -4,8 +4,6 @@ import { useActionState } from "react";
 import { btn, field, label } from "@/components/ui";
 import { trackOwnerForm } from "../actions";
 
-const when = (d: Date | string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Accra" });
-
 export function TrackForm({ initialRef }: { initialRef: string }) {
   const [state, run, pending] = useActionState(trackOwnerForm, undefined);
   const r = state?.result;
@@ -23,12 +21,12 @@ export function TrackForm({ initialRef }: { initialRef: string }) {
       {state?.error ? <p role="alert" className="mt-5 rounded-md border border-danger/40 bg-white px-4 py-3 text-sm text-danger">{state.error}</p> : null}
       {r ? (
         <section className="mt-8 rounded-lg border border-line bg-white p-6" aria-live="polite">
-          <p className="font-mono text-sm text-charcoal-soft">{r.reference} · received {when(r.receivedAt)}</p>
+          <p className="font-mono text-sm text-charcoal-soft">{r.reference} · received {r.receivedText}</p>
           <h2 className="mt-2 text-3xl text-forest-800">{r.title}</h2>
           <p className="mt-2">{r.body}</p>
           <ol className="mt-6 space-y-2 border-l-2 border-gold pl-4 text-sm">
             {r.steps.map((s, i) => (
-              <li key={i}><span className="font-medium">{s.title}</span> <span className="text-charcoal-soft">· {when(s.at)}</span></li>
+              <li key={i}><span className="font-medium">{s.title}</span> <span className="text-charcoal-soft">· {s.atText}</span></li>
             ))}
           </ol>
         </section>

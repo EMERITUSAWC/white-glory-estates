@@ -4,6 +4,7 @@ import { db } from "@/db/client";
 import { currentCustomerId } from "@/lib/auth/cookies";
 import { getProfile } from "@/lib/customer/service";
 import { CloseForm, PasswordForm, ProfileForm } from "../AccountForms";
+import { channelLive } from "@/lib/notify/providers";
 
 export const metadata = { title: "Account settings", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export default async function Settings() {
       <section className="mt-8" aria-labelledby="p-h"><h2 id="p-h" className="text-2xl">Your details</h2><div className="mt-3"><ProfileForm name={me.name} phone={me.phone ?? ""} /></div></section>
       <section className="mt-10" aria-labelledby="pw-h">
         <h2 id="pw-h" className="text-2xl">Password</h2>
-        <p className="mt-1 text-sm text-charcoal-soft">Changing it signs you out on any other device. We cannot email a reset link yet, so keep this password safe.</p>
+        <p className="mt-1 text-sm text-charcoal-soft">Changing it signs you out on any other device.{channelLive("email") ? " If you forget it, use \"Forgot your password?\" on the sign-in page." : " We cannot email a reset link yet, so keep this password safe."}</p>
         <div className="mt-3"><PasswordForm /></div>
       </section>
       <section className="mt-10" aria-labelledby="x-h">
