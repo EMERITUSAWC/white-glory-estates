@@ -9,7 +9,7 @@ import { changePasswordAction, closeAccountAction, signInAction, signUpAction, u
 const msg = (s: AccState) =>
   s?.error ? <p role="alert" className="rounded-md border border-danger/40 bg-white px-4 py-3 text-sm text-danger">{s.error}</p> : s?.ok ? <p role="status" className="rounded-md border border-forest-700/30 bg-forest-100 px-4 py-3 text-sm">{s.ok}</p> : null;
 
-export function SignInForm({ next }: { next: string }) {
+export function SignInForm({ next, canReset = false }: { next: string; canReset?: boolean }) {
   const [state, run, pending] = useActionState(signInAction, undefined);
   return (
     <form action={run} className="space-y-4" noValidate>
@@ -18,6 +18,7 @@ export function SignInForm({ next }: { next: string }) {
       <label className={label}>Email<input name="email" type="email" defaultValue={state?.values?.email} autoComplete="username" className={field} required /></label>
       <label className={label}>Password<input name="password" type="password" autoComplete="current-password" className={field} required /></label>
       <button disabled={pending} className={`${btn} w-full py-3 text-base`}>{pending ? "Signing in" : "Sign in"}</button>
+      {canReset ? <p className="text-sm"><Link className="underline underline-offset-4" href="/account/forgot">Forgot your password?</Link></p> : null}
       <p className="text-sm text-charcoal-soft">New here? <Link className="underline underline-offset-4" href={`/account/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`}>Create an account</Link></p>
     </form>
   );

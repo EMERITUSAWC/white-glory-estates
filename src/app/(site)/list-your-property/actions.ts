@@ -3,9 +3,10 @@
 import { headers } from "next/headers";
 import { db } from "@/db/client";
 import { SubmissionError, submitProperty, trackSubmission, type SubmissionInput } from "@/lib/submission/service";
+import { channelLive } from "@/lib/notify/providers";
 
 export type OwnerFormState =
-  | { error?: string; values?: Record<string, string>; done?: { reference: string; accessCode: string } }
+  | { error?: string; values?: Record<string, string>; done?: { reference: string; accessCode: string; emailed: boolean } }
   | undefined;
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -47,7 +48,7 @@ export async function submitOwnerForm(_: OwnerFormState, f: FormData): Promise<O
 
   try {
     const r = await submitProperty(db, input, { ip: await ip() });
-    return { done: { reference: r.reference, accessCode: r.accessCode } };
+    return { done: { reference: r.reference, accessCode: r.accessCode, emailed: text(f, "ownerEmail") !== "" && channelLive("email") } };
   } catch (e) {
     if (e instanceof SubmissionError) return { error: e.message, values };
     console.error(e);

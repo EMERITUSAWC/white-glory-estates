@@ -127,6 +127,20 @@
       "when": 1796676273767,
       "tag": "0017_staff_password_change",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796676873767,
+      "tag": "0018_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796676873768,
+      "tag": "0019_notifications_protect",
+      "breakpoints": true
     }
   ]
 }

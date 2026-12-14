@@ -28,7 +28,7 @@ export function OwnerForm() {
     return (
       <div ref={top} role="status" className="rounded-lg border border-forest-700/30 bg-forest-100 p-6 sm:p-8">
         <h2 className="text-3xl text-forest-800">We have your details</h2>
-        <p className="mt-3">A member of our team will contact you. Please keep these two things. We cannot email the code to you yet, and we cannot show it to you again.</p>
+        <p className="mt-3">A member of our team will contact you. Please keep these two things. {state.done.emailed ? "We have also emailed them to you, but we cannot show the code on this page again." : "We cannot show the code to you again."}</p>
         <dl className="mt-5 grid gap-4 sm:grid-cols-2">
           <div className="rounded-md border border-line bg-white p-4">
             <dt className="text-sm text-charcoal-soft">Reference</dt>

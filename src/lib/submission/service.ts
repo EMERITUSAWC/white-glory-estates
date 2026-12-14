@@ -9,6 +9,7 @@ import { hashAddress, takeRateLimit } from "@/lib/rate-limit";
 import { ALL_PROPERTY_TYPES, CATEGORIES, CURRENCIES, PROPERTY_TYPES, REGIONS, RENT_PERIODS } from "@/lib/property/constants";
 import { LISTING_TYPES } from "@/lib/property/lifecycle";
 import { insertDraftProperty } from "@/lib/property/service";
+import { onSubmissionReceived } from "@/lib/notify/alerts";
 import {
   CONSENT_VERSION,
   OWNER_STATUS_TEXT,
@@ -113,6 +114,7 @@ export async function submitProperty(db: Db, raw: SubmissionInput, ctx: { ip?: s
     return s;
   });
   await writeAudit(db, { action: "submission.received", entityType: "owner_submission", entityId: row.id, after: { reference: row.reference }, ip: ipHash });
+  await onSubmissionReceived(db, { id: row.id, ownerName: row.ownerName, ownerEmail: row.ownerEmail, reference: row.reference, accessCode: code });
   return { id: row.id, reference: row.reference, accessCode: code };
 }
 

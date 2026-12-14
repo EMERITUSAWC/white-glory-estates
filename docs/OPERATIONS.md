@@ -122,3 +122,31 @@ Copy each backup folder to a different place from the site: another provider or 
 ## 8. Keeping up to date
 
 Next.js publishes security releases monthly. Check at least monthly: `npm outdated`, then `npm audit`, update, run `npx vitest run`, `npx tsc --noEmit`, `npx next build`, then deploy. See SECURITY.md for the state of this check today.
+
+## 9. Messages: email, SMS and WhatsApp
+
+Every message is written to an outbox table first and sent by a separate step, so a slow provider never holds up a page. Nothing reaches a real person until a provider and its keys are set.
+
+What is sent today:
+- New website enquiry: an email to the assigned agent (a link to the staff page, no customer details), and a receipt to the customer if they gave an email.
+- Enquiry handed to a colleague: an email to that colleague.
+- Viewing booked or cancelled: a message to the customer by the route they chose (SMS, WhatsApp or email).
+- Owner submission: an email with the reference and tracking code, if the owner gave an email.
+- Forgot password (customers and staff): a one-time link valid for one hour, then a "your password was changed" email.
+
+Settings: `EMAIL_PROVIDER` (none, log, resend), `SMS_PROVIDER` (none, log, hubtel, twilio), `WHATSAPP_PROVIDER` (none, log, meta). The keys for each are listed in `.env.example`. A real provider with a missing or malformed key is reported in the server log and nothing is sent, but the site keeps working.
+
+How queued messages leave:
+- One server: set `OUTBOX_INTERVAL_SECONDS=60` and the web server sends every minute.
+- A scheduler: run `npm run notify:send`, or POST to `/internal/outbox` with `Authorization: Bearer <OUTBOX_SECRET>` (32 characters or more). Without `OUTBOX_SECRET` that address answers 404.
+
+Rules:
+- A failed send is retried after 1, 5, 30, 120 and 720 minutes, then marked failed. A timeout is never retried, because the provider may already have it.
+- Messages holding a one-time link or code have their text replaced by a removal notice once sent, failed or cancelled.
+- Outbox rows are never deleted, and who a message went to and what it said cannot be changed (database triggers).
+- "Forgot your password?" links appear only when `EMAIL_PROVIDER` is a real provider.
+- WhatsApp only delivers business-started messages through a template that Meta has approved. Create one with a single body variable and put its name in `WHATSAPP_TEMPLATE`.
+- Hubtel sender IDs must be registered with Hubtel before use.
+
+Not yet tried against live Resend, Hubtel, Twilio or Meta accounts.
+

@@ -8,6 +8,7 @@ import { hashAddress, takeRateLimit } from "@/lib/rate-limit";
 import { normalisePhone } from "@/lib/submission/service";
 import { isClosedDeal, isPubliclyVisible, type PropertyStatus } from "@/lib/property/lifecycle";
 import { formatDate } from "@/lib/locale";
+import { onEnquiryAssigned, onEnquiryReceived, onViewingChanged } from "@/lib/notify/alerts";
 import {
   CONTACT_METHODS,
   ENQUIRY_CONSENT_VERSION,
@@ -143,6 +144,7 @@ export async function submitEnquiry(db: Db, raw: PublicEnquiryInput, ctx: { ip?:
     assignedTo: await defaultAssignee(db, p.agentUserId),
   });
   await writeAudit(db, { action: merged ? "enquiry.repeated" : "enquiry.received", entityType: "enquiry", entityId: row.id, after: { reference: row.reference }, ip: ipHash });
+  if (!merged) await onEnquiryReceived(db, row.id);
   return { reference: row.reference, propertyReference: p.reference };
 }
 
@@ -318,6 +320,8 @@ export async function assignEnquiry(db: Db, actor: Actor, id: string, userId: st
     return e.assignedTo;
   });
   if (result !== null || userId === null) await writeAudit(db, { actorUserId: actor.userId, action: "enquiry.assigned", entityType: "enquiry", entityId: id, after: { assignedTo: userId } });
+  // Tell the new owner, unless they gave it to themselves.
+  if (result !== null && userId && userId !== actor.userId) await onEnquiryAssigned(db, id, userId);
 }
 
 const MAX_DAYS_AHEAD = 120;
@@ -379,6 +383,7 @@ export async function scheduleAppointment(
     return a;
   });
   await writeAudit(db, { actorUserId: actor.userId, action: "appointment.scheduled", entityType: "appointment", entityId: created.id, after: { enquiryId, at: created.scheduledAt } });
+  await onViewingChanged(db, created.id, "booked");
   return created;
 }
 
@@ -397,6 +402,7 @@ export async function updateAppointment(db: Db, actor: Actor, id: string, to: Ex
     await tx.insert(enquiryEvents).values({ enquiryId: a.enquiryId, kind: "appointment", note: opts.note?.trim() ? `${text}. ${opts.note.trim().slice(0, 500)}` : text, actorUserId: actor.userId });
   });
   await writeAudit(db, { actorUserId: actor.userId, action: `appointment.${to}`, entityType: "appointment", entityId: id });
+  if (to === "cancelled") await onViewingChanged(db, id, "cancelled");
 }
 
 /** Upcoming and recent viewings for the viewings page. */
