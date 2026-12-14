@@ -9,12 +9,13 @@ import { APPOINTMENT_LABELS } from "@/lib/enquiry/constants";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { signOutAction } from "./actions";
 import { SaveButton } from "@/components/site/SaveButton";
+import { formatDate } from "@/lib/locale";
 
 export const metadata = { title: "My account", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-const when = (d: Date) => d.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Accra" });
-const day = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Accra" });
+const when = (d: Date) => formatDate(d, "weekdayYearTime");
+const day = (d: Date) => formatDate(d, "short");
 
 export default async function Account() {
   const id = await currentCustomerId();

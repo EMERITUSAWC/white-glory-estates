@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { PublicCard } from "@/lib/property/public";
 import { placeText } from "@/lib/property/public";
+import { formatNumber } from "@/lib/locale";
 
 const LISTING_WORD = { sale: "For sale", rent: "To rent", lease: "To lease" } as const;
 
@@ -8,8 +9,8 @@ export function PropertyCard({ p, priority = false }: { p: PublicCard; priority?
   const facts: string[] = [];
   if (p.bedrooms) facts.push(`${p.bedrooms} bed${p.bedrooms > 1 ? "s" : ""}`);
   if (p.bathrooms) facts.push(`${p.bathrooms} bath${p.bathrooms > 1 ? "s" : ""}`);
-  if (p.buildingSizeSqm) facts.push(`${p.buildingSizeSqm.toLocaleString("en-GB")} m²`);
-  if (p.category === "land" && p.landSizeSqm) facts.push(`${p.landSizeSqm.toLocaleString("en-GB")} m² plot`);
+  if (p.buildingSizeSqm) facts.push(`${formatNumber(p.buildingSizeSqm)} m²`);
+  if (p.category === "land" && p.landSizeSqm) facts.push(`${formatNumber(p.landSizeSqm)} m² plot`);
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-lg border border-line bg-white">
       <div className="relative aspect-[4/3] overflow-hidden bg-forest-100">

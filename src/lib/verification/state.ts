@@ -2,6 +2,7 @@ import { desc, eq, inArray } from "drizzle-orm";
 import { verificationRecords } from "@/db/schema";
 import type { Db } from "@/db/client";
 import { FACT_STEPS, type CheckerType, type FactStep, type VerificationResult, type VerificationStep } from "./constants";
+import { formatCalendarDate, formatDate } from "@/lib/locale";
 
 export type VerificationRecord = typeof verificationRecords.$inferSelect;
 
@@ -43,8 +44,7 @@ export type PublicVerification = {
   items: { step: FactStep; label: string; detail: string }[];
 };
 
-const dateText = (d: Date | string) =>
-  (typeof d === "string" ? new Date(`${d}T12:00:00Z`) : d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Accra" });
+const dateText = (d: Date | string) => (typeof d === "string" ? formatCalendarDate(d) : formatDate(d, "long"));
 
 const CHECKER_PUBLIC: Record<CheckerType, string> = {
   lawyer: "a licensed lawyer",

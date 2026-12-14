@@ -2,12 +2,13 @@ import { db } from "@/db/client";
 import { requireStaff } from "@/lib/auth/staff";
 import { assignableRoles, listTeam } from "@/lib/rbac/team";
 import { AddPersonForm, ResetTwoFactorButton, RoleForm, StatusButton, TemporaryPasswordButton } from "./TeamForms";
+import { formatDate } from "@/lib/locale";
 
 export const metadata = { title: "Team", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 const STATUS: Record<string, string> = { active: "Active", suspended: "Suspended", deactivated: "Deactivated" };
-const when = (d: Date | null) => (d ? new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Accra" }).format(d) : "Never");
+const when = (d: Date | null) => (d ? formatDate(d, "medium") : "Never");
 
 export default async function TeamPage() {
   const me = await requireStaff("employee.manage");

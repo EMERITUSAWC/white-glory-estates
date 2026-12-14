@@ -1,3 +1,4 @@
+import { formatMinor } from "@/lib/locale";
 export const CATEGORIES = ["residential", "land", "commercial"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
@@ -32,7 +33,5 @@ export const CURRENCIES = ["GHS", "USD"] as const;
 export const RENT_PERIODS = ["month", "quarter", "year"] as const;
 
 export function formatPrice(minor: number, currency: string): string {
-  const major = minor / 100;
-  const symbol = currency === "USD" ? "US$" : "GH₵";
-  return `${symbol}${major.toLocaleString("en-GB", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+  return formatMinor(minor, currency);
 }

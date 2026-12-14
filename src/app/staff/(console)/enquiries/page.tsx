@@ -4,6 +4,7 @@ import { requireStaff } from "@/lib/auth/staff";
 import { listEnquiries } from "@/lib/enquiry/service";
 import { ENQUIRY_STATUS_LABELS, SOURCE_LABELS, WAITING_HOURS, olderThanHours } from "@/lib/enquiry/constants";
 import { btn, field } from "@/components/ui";
+import { formatDate } from "@/lib/locale";
 
 export const metadata = { title: "Enquiries", robots: { index: false, follow: false } };
 
@@ -17,7 +18,7 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
 
-const when = (d: Date) => d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Accra" });
+const when = (d: Date) => formatDate(d, "dayTime");
 
 export default async function Enquiries({ searchParams }: { searchParams: Promise<{ tab?: string; q?: string }> }) {
   const me = await requireStaff("enquiry.view");

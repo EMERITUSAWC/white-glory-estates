@@ -7,6 +7,7 @@ import type { ListingType } from "@/lib/property/lifecycle";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { SearchForm } from "@/components/site/SearchForm";
 import { Pagination } from "@/components/site/Pagination";
+import { formatNumber } from "@/lib/locale";
 
 type Raw = Record<string, string | string[] | undefined>;
 
@@ -75,7 +76,7 @@ export async function Results({ raw, base, heading, intro, fixed }: { raw: Raw; 
       </div>
       <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
         <p aria-live="polite" className="text-charcoal-soft">
-          {r.total === 0 ? "No properties found" : `${r.total.toLocaleString("en-GB")} ${r.total === 1 ? "property" : "properties"}`}
+          {r.total === 0 ? "No properties found" : `${formatNumber(r.total)} ${r.total === 1 ? "property" : "properties"}`}
         </p>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Sort results">
           {sortLink("newest", "Newest")}

@@ -1,3 +1,4 @@
+import { formatMinor } from "@/lib/locale";
 export const PAYMENT_METHODS = ["cash", "bank_transfer", "mobile_money", "cheque", "card"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
@@ -29,9 +30,7 @@ export const EXPENSE_LABELS: Record<ExpenseCategory, string> = {
 export const MAX_MINOR = 100_000_000_000_00; // 100 billion major units, far above any real deal
 
 export function formatMoney(minor: number, currency: string): string {
-  const major = minor / 100;
-  const text = major.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return `${currency === "USD" ? "US$" : "GH₵"}${text}`;
+  return formatMinor(minor, currency, { fixed: true });
 }
 
 /** Turns "1,250.50" or "GH₵1250" into whole minor units. Returns null for anything that is not a plain positive amount. */

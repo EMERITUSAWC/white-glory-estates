@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import "../styles/globals.css";
+import { localeSettings } from "@/lib/locale";
 
 export const metadata: Metadata = {
   title: { default: "White Glory Estates and Properties", template: "%s | White Glory Estates and Properties" },
@@ -14,7 +15,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Reading the request headers makes every page render per request, so each one can carry its own Content-Security-Policy code.
   await headers();
   return (
-    <html lang="en-GB">
+    <html lang={localeSettings().locale}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

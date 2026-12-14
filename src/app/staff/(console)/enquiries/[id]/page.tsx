@@ -8,10 +8,11 @@ import { APPOINTMENT_LABELS, CONTACT_LABELS, ENQUIRY_FLOW, ENQUIRY_STATUS_LABELS
 import { isClosedDeal, isPubliclyVisible } from "@/lib/property/lifecycle";
 import { whatsappLink } from "@/lib/site";
 import { EnquiryActions, ViewingButtons } from "./EnquiryActions";
+import { formatDate } from "@/lib/locale";
 
 export const metadata = { title: "Enquiry", robots: { index: false, follow: false } };
 
-const when = (d: Date) => d.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Accra" });
+const when = (d: Date) => formatDate(d, "shortTime");
 
 export default async function EnquiryPage({ params }: { params: Promise<{ id: string }> }) {
   const me = await requireStaff("enquiry.view");

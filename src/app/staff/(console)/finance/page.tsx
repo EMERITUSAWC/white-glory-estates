@@ -5,10 +5,11 @@ import { EXPENSE_LABELS, MONTH_RE, formatMoney, type ExpenseCategory } from "@/l
 import { currentMonth, monthReport } from "@/lib/finance/reports";
 import { propertiesNeedingDeal } from "@/lib/finance/service";
 import { field, btn } from "@/components/ui";
+import { formatMonth } from "@/lib/locale";
 
 export const metadata = { title: "Finance", robots: { index: false, follow: false } };
 
-const monthName = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+const monthName = (m: string) => formatMonth(m);
 
 export default async function Finance({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   const me = await requireStaff("finance.view");

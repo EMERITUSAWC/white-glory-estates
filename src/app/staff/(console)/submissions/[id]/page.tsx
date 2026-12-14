@@ -9,10 +9,11 @@ import { getSubmission } from "@/lib/submission/service";
 import { RELATIONSHIP_LABELS, SUBMISSION_FLOW, SUBMISSION_STATUS_LABELS } from "@/lib/submission/constants";
 import { PROPERTY_TYPES, formatPrice } from "@/lib/property/constants";
 import { SubmissionActions } from "./SubmissionActions";
+import { formatDate } from "@/lib/locale";
 
 export const metadata = { title: "Owner submission", robots: { index: false, follow: false } };
 
-const when = (d: Date) => d.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Accra" });
+const when = (d: Date) => formatDate(d, "shortTime");
 
 export default async function SubmissionPage({ params }: { params: Promise<{ id: string }> }) {
   const me = await requireStaff("submission.view");

@@ -8,6 +8,7 @@ import { hashAddress, takeRateLimit } from "@/lib/rate-limit";
 import { normalisePhone } from "@/lib/submission/service";
 import { isClosedDeal, isPubliclyVisible, type PropertyStatus } from "@/lib/property/lifecycle";
 import {
+import { formatDate } from "@/lib/locale";
   CONTACT_METHODS,
   ENQUIRY_CONSENT_VERSION,
   ENQUIRY_FLOW,
@@ -373,7 +374,7 @@ export async function scheduleAppointment(
     if (clash.length) throw new EnquiryError("That person already has a viewing at that time. Choose another time or another agent.");
 
     const [a] = await tx.insert(appointments).values({ enquiryId, propertyId, agentUserId: input.agentUserId, scheduledAt: start, durationMinutes: duration, note, createdBy: actor.userId }).returning();
-    await tx.insert(enquiryEvents).values({ enquiryId, kind: "appointment", note: `Viewing of ${p.reference} booked for ${start.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Accra" })}`, actorUserId: actor.userId });
+    await tx.insert(enquiryEvents).values({ enquiryId, kind: "appointment", note: `Viewing of ${p.reference} booked for ${formatDate(start, "weekdayYearTime")}`, actorUserId: actor.userId });
     if (e.status === "new" || e.status === "contacted") await moveStatus(tx as unknown as Db, actor, e, "viewing_booked", "A viewing was booked");
     return a;
   });

@@ -6,11 +6,12 @@ import { ENQUIRY_STATUS_LABELS, SOURCE_LABELS, type EnquiryStatus, type EnquiryS
 import { MONTH_RE } from "@/lib/finance/constants";
 import { currentMonth, pipelineReport } from "@/lib/finance/reports";
 import { btn, field } from "@/components/ui";
+import { formatMonth } from "@/lib/locale";
 
 export const metadata = { title: "Enquiry and listing activity", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-const monthName = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+const monthName = (m: string) => formatMonth(m);
 const STATUS_WORD: Record<string, string> = { available: "Available", reserved: "Reserved", under_negotiation: "Under negotiation", sold: "Sold", rented: "Rented", leased: "Leased", draft: "Draft", pending_approval: "Waiting approval", withdrawn: "Withdrawn", expired: "Expired", archived: "Archived" };
 
 export default async function Analytics({ searchParams }: { searchParams: Promise<{ month?: string }> }) {

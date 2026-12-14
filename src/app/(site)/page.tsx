@@ -5,6 +5,7 @@ import { searchPublic } from "@/lib/property/public";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { SearchForm } from "@/components/site/SearchForm";
 import { safeJson, siteSettings } from "@/lib/site";
+import { formatNumber } from "@/lib/locale";
 
 // Reads live listings, so it is built on each request.
 export const dynamic = "force-dynamic";
@@ -43,7 +44,7 @@ export default async function Home() {
       <section className="mx-auto max-w-6xl px-5 pt-16 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="text-4xl text-forest-800">{latest.total > 0 ? "Latest properties" : "Properties"}</h2>
-          {latest.total > 0 && <Link href="/properties" className="text-sm underline underline-offset-4">See all {latest.total.toLocaleString("en-GB")}</Link>}
+          {latest.total > 0 && <Link href="/properties" className="text-sm underline underline-offset-4">See all {formatNumber(latest.total)}</Link>}
         </div>
         {latest.items.length > 0 ? (
           <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

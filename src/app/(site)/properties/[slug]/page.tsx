@@ -14,6 +14,7 @@ import { currentCustomerId } from "@/lib/auth/cookies";
 import { getProfile, isSaved } from "@/lib/customer/service";
 import { propertyIdByReference } from "@/lib/property/public";
 import { SaveButton } from "@/components/site/SaveButton";
+import { formatDate, formatNumber } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
@@ -60,10 +61,10 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
     ...(p.bedrooms ? [["Bedrooms", String(p.bedrooms)] as [string, string]] : []),
     ...(p.bathrooms ? [["Bathrooms", String(p.bathrooms)] as [string, string]] : []),
     ...(p.parkingSpaces ? [["Parking spaces", String(p.parkingSpaces)] as [string, string]] : []),
-    ...(p.buildingSizeSqm ? [["Building size", `${p.buildingSizeSqm.toLocaleString("en-GB")} m²`] as [string, string]] : []),
-    ...(p.landSizeSqm ? [["Land size", `${p.landSizeSqm.toLocaleString("en-GB")} m²`] as [string, string]] : []),
+    ...(p.buildingSizeSqm ? [["Building size", `${formatNumber(p.buildingSizeSqm)} m²`] as [string, string]] : []),
+    ...(p.landSizeSqm ? [["Land size", `${formatNumber(p.landSizeSqm)} m²`] as [string, string]] : []),
     ...(p.furnishing ? [["Furnishing", FURNISHING_WORD[p.furnishing] ?? p.furnishing] as [string, string]] : []),
-    ...(p.postedAt ? [["Listed", p.postedAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })] as [string, string]] : []),
+    ...(p.postedAt ? [["Listed", formatDate(p.postedAt, "long")] as [string, string]] : []),
   ];
   const paragraphs = p.description.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
   const url = `${site.url}/properties/${p.slug}`;
