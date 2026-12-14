@@ -4,7 +4,8 @@ import { currentCustomerId } from "@/lib/auth/cookies";
 import { db } from "@/db/client";
 import { livePages } from "@/lib/content/service";
 import { siteSettings, whatsappLink, mailLink } from "@/lib/site";
-import { t } from "@/lib/i18n";
+import { siteLanguage, t } from "@/lib/i18n";
+import { LanguageProvider } from "@/lib/i18n/client";
 
 const NAV = [
   { href: "/for-sale", label: "nav.buy" },
@@ -18,7 +19,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const signedIn = !!(await currentCustomerId());
   const pages = await livePages(db);
   return (
-    <>
+    <LanguageProvider lang={siteLanguage()}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-ivory focus:px-4 focus:py-2">
         {t("nav.skip")}
       </a>
@@ -78,6 +79,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <p className="mx-auto max-w-6xl px-5 py-5 text-xs text-ivory/60 sm:px-8">© {new Date().getFullYear()} {site.name}. {t("footer.small")}</p>
         </div>
       </footer>
-    </>
+    </LanguageProvider>
   );
 }
