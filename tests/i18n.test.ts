@@ -30,3 +30,22 @@ describe("site wording", () => {
     expect(siteLanguage("pt-AO")).toBe("en");
   });
 });
+
+describe("status, type and check wording", () => {
+  it("has a phrase in both languages for every property type", async () => {
+    const { ALL_PROPERTY_TYPES } = await import("@/lib/property/constants");
+    const { en } = await import("@/lib/i18n/en");
+    const { fr } = await import("@/lib/i18n/fr");
+    for (const v of ALL_PROPERTY_TYPES) {
+      expect(en).toHaveProperty(`type.${v}`);
+      expect(fr).toHaveProperty(`type.${v}`);
+    }
+  });
+
+  it("words rent prices and statuses in French when asked", async () => {
+    const { t } = await import("@/lib/i18n");
+    expect(t("price.perMonth", { price: "GH₵5,000" }, "fr")).toBe("GH₵5,000 par mois");
+    expect(t("status.underOffer", {}, "fr")).toBe("Offre en cours");
+    expect(t("check.independentDetail", { checker: "Un avocat agréé", date: "1 décembre 2026" }, "fr")).toBe("Un avocat agréé a rendu son rapport le 1 décembre 2026.");
+  });
+});

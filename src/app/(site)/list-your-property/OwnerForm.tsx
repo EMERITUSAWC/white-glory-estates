@@ -7,6 +7,8 @@ import { currencyOptionLabel } from "@/lib/locale";
 import { LISTING_TYPES } from "@/lib/property/lifecycle";
 import { CONSENT_TEXT, RELATIONSHIPS, RELATIONSHIP_LABELS } from "@/lib/submission/constants";
 import type { OwnerFormLabels } from "./labels";
+import { useT } from "@/lib/i18n/client";
+import type { MessageKey } from "@/lib/i18n";
 import { btn, field, label } from "@/components/ui";
 import { submitOwnerForm } from "./actions";
 
@@ -14,6 +16,7 @@ const pretty = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/
 
 export function OwnerForm({ currencies, labels: L }: { currencies: string[]; labels: OwnerFormLabels }) {
   const [state, run, pending] = useActionState(submitOwnerForm, undefined);
+  const tr = useT();
   const v = state?.values ?? {};
   const [category, setCategory] = useState(v.category || "residential");
   const [listing, setListing] = useState(v.listingType || "sale");
@@ -85,7 +88,7 @@ export function OwnerForm({ currencies, labels: L }: { currencies: string[]; lab
         </label>
         <label className={label}>{L.type}
           <select name="propertyType" key={category} defaultValue={types.some((t) => t.value === v.propertyType) ? v.propertyType : types[0]?.value} className={field}>
-            {types.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+            {types.map((pt) => <option key={pt.value} value={pt.value}>{tr(`type.${pt.value}` as MessageKey)}</option>)}
           </select>
         </label>
         <div className="grid grid-cols-[1fr_auto] gap-3">

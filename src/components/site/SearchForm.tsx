@@ -1,7 +1,7 @@
 import { CATEGORIES, PROPERTY_TYPES, REGIONS } from "@/lib/property/constants";
 import type { PublicFilter } from "@/lib/property/public";
 import { currencyOptionLabel, defaultCurrency, enabledCurrencies } from "@/lib/locale";
-import { t } from "@/lib/i18n";
+import { t, type MessageKey } from "@/lib/i18n";
 
 const sel = "mt-1 w-full rounded-md border border-line bg-white px-3 py-2.5 text-base";
 const lab = "block text-sm font-medium text-charcoal";
@@ -28,7 +28,7 @@ export function SearchForm({ f, action = "/properties", tone = "light" }: { f: P
             {CATEGORIES.map((c) => (
               <optgroup key={c} label={t(`category.${c}`)}>
                 {types.filter((pt) => pt.cat === c).map((pt) => (
-                  <option key={pt.value} value={pt.value}>{pt.label}</option>
+                  <option key={pt.value} value={pt.value}>{t(`type.${pt.value}` as MessageKey)}</option>
                 ))}
               </optgroup>
             ))}

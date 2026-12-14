@@ -1,3 +1,5 @@
+import { t, type MessageKey } from "@/lib/i18n";
+import { en } from "@/lib/i18n/en";
 import { and, asc, desc, eq, gte, ilike, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import { properties, propertyMedia, propertyStatusHistory } from "@/db/schema";
 import type { Db } from "@/db/client";
@@ -19,17 +21,21 @@ export const CLOSED_STATUSES: PropertyStatus[] = ["sold", "rented", "leased"];
 /** The word shown on the property for people. Null means a normal available listing with nothing to flag. */
 export function publicStatusLabel(s: PropertyStatus): string | null {
   switch (s) {
-    case "reserved": return "Reserved";
-    case "under_negotiation": return "Under offer";
-    case "sold": return "Sold";
-    case "rented": return "Rented";
-    case "leased": return "Leased";
+    case "reserved": return t("status.reserved");
+    case "under_negotiation": return t("status.underOffer");
+    case "sold": return t("status.sold");
+    case "rented": return t("status.rented");
+    case "leased": return t("status.leased");
     default: return null;
   }
 }
 
-const TYPE_LABELS = new Map(Object.values(PROPERTY_TYPES).flat().map((t) => [t.value, t.label]));
-export const typeLabel = (v: string) => TYPE_LABELS.get(v) ?? v;
+const TYPE_LABELS = new Map(Object.values(PROPERTY_TYPES).flat().map((pt) => [pt.value, pt.label]));
+/** The property type in the site's language. Falls back to the English label, then to the stored value. */
+export const typeLabel = (v: string) => {
+  const key = `type.${v}` as MessageKey;
+  return key in en ? t(key) : (TYPE_LABELS.get(v) ?? v);
+};
 
 export type PublicPhoto = { thumb: string; medium: string; large: string; width: number | null; height: number | null; alt: string };
 
@@ -64,7 +70,9 @@ export type PublicCard = {
 export function priceText(p: { priceMinor: number | null; currency: string; rentPeriod: string | null; listingType: string }): string | null {
   if (!p.priceMinor) return null;
   const base = formatPrice(p.priceMinor, p.currency);
-  return p.listingType === "sale" || !p.rentPeriod ? base : `${base} per ${p.rentPeriod}`;
+  if (p.listingType === "sale" || !p.rentPeriod) return base;
+  const per = { month: "price.perMonth", quarter: "price.perQuarter", year: "price.perYear" } as const;
+  return p.rentPeriod in per ? t(per[p.rentPeriod as keyof typeof per], { price: base }) : `${base} per ${p.rentPeriod}`;
 }
 
 export function placeText(p: { neighbourhood: string; city: string; region: string }): string {
@@ -264,13 +272,7 @@ export type PublicProperty = PublicCard & {
   updatedAt: Date;
 };
 
-const LAND_LABELS: [string, string][] = [
-  ["plotDimensions", "Plot dimensions"],
-  ["landUse", "Land use"],
-  ["roadAccess", "Road access"],
-  ["utilities", "Utilities"],
-  ["titleType", "Title or tenure, as stated by the owner"],
-];
+const LAND_KEYS = ["plotDimensions", "landUse", "roadAccess", "utilities", "titleType"] as const;
 
 export async function getPublicBySlug(db: Db, storage: Storage, slug: string): Promise<PublicProperty | null> {
   if (!/^[a-z0-9-]{3,200}$/.test(slug)) return null;
@@ -305,7 +307,7 @@ export async function getPublicBySlug(db: Db, storage: Storage, slug: string): P
     features: r.features,
     furnishing: r.furnishing,
     parkingSpaces: r.parkingSpaces,
-    land: LAND_LABELS.map(([k, label]) => ({ label, value: r.landDetails[k] ?? "" })).filter((x) => x.value),
+    land: LAND_KEYS.map((k) => ({ label: t(`land.${k}`), value: r.landDetails[k] ?? "" })).filter((x) => x.value),
     media,
     area: r.areaLat !== null && r.areaLng !== null ? { lat: Number(r.areaLat), lng: Number(r.areaLng) } : null,
     postedAt: posted?.at ? new Date(posted.at) : null,

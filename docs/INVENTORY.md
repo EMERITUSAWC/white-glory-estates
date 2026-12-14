@@ -30,7 +30,7 @@ Updated 14 December 2026, evening. Work coded today sits on branches and has not
 | 13 | Backups | Needs improvement | Encrypted off-site copy and nightly schedule coded, not yet tested; needs a bucket, a key and GitHub Actions working |
 | 14 | Email, SMS and WhatsApp | Needs improvement | Outbox and four providers coded, off until keys exist; database rules checked on real PostgreSQL; full tests not yet run |
 | 15 | Self-service password reset | Needs improvement | Coded for customers and staff, not yet tested |
-| 16 | Languages (i18n) | Needs improvement | Every public page in English and French (288 phrases), browser forms included; staff screens and the editable About, Contact and legal pages stay English; French needs a native check |
+| 16 | Languages (i18n) | Needs improvement | Every public page in English and French (362 phrases), including property types, statuses, rent periods, check results and the how-we-verify page; staff screens and the editable About, Contact and legal pages stay English; French needs a native check |
 | 17 | Currencies | Needs improvement | 8 currencies, chosen by APP_CURRENCIES; not yet tested |
 | 18 | Time zones | Needs improvement | One setting for the agency's zone; not yet tested |
 | 19 | Swappable SMS and payment providers | Needs improvement | SMS and WhatsApp swappable; no online payments (not needed yet for an agency) |
@@ -44,8 +44,8 @@ Score: 4 Excellent, 20 Needs improvement, 0 Incomplete, 0 Critical = 1,900 of 2,
 
 ## Branches waiting for the test run
 
-Each branch builds on the one before, so `feat/backups` holds all of today's work:
-`feat/locale`, `feat/notifications`, `feat/currencies`, `feat/edit-guard`, `feat/email-check`, `feat/ci`, `feat/i18n`, `feat/map`, `feat/documents`, `feat/backups`.
+Each branch builds on the one before, so `feat/i18n-more` holds all of today's work:
+`feat/locale`, `feat/notifications`, `feat/currencies`, `feat/edit-guard`, `feat/email-check`, `feat/ci`, `feat/i18n`, `feat/map`, `feat/documents`, `feat/backups`, `feat/i18n-more`.
 Once the packages are installed: run `npm ci`, the test database, `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` and `npx drizzle-kit generate` (must find nothing new), fix what fails, then merge into `develop`.
 
 ## Design system decision
@@ -55,7 +55,7 @@ White Glory keeps its own brand (forest green, ivory, champagne gold, Cormorant 
 ## Upgrade roadmap (in order)
 
 1. Run every test on today's branches and fix what fails, then merge into `develop`.
-2. Languages: the how-we-verify page, property status names, then staff screens. A switcher per visitor waits: today the language follows APP_LOCALE for the whole site (for example fr-CI for French), because a per-visitor choice needs every page to read the visitor's cookie, which is safer to add after the test run.
+2. Languages: staff screens next (the how-we-verify page and status names are done on `feat/i18n-more`). A switcher per visitor waits: today the language follows APP_LOCALE for the whole site (for example fr-CI for French), because a per-visitor choice needs every page to read the visitor's cookie, which is safer to add after the test run.
 3. Done on `feat/map`, waiting for the test run: default share image and an OpenStreetMap area map.
 4. Done on `feat/documents`, waiting for the test run: invoices and receipts as PDFs in finance.
 5. Done on `feat/backups`, waiting for the test run: nightly, encrypted, off-site backups.
