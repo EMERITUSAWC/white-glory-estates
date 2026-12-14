@@ -119,3 +119,22 @@ export function passwordChanged(v: { name: string }): Rendered {
     sensitive: false,
   };
 }
+
+export function confirmEmail(v: { name: string; link: string; hours: number }): Rendered {
+  return {
+    template: "email.confirm",
+    subject: "Confirm your email address",
+    body: [
+      `Hello ${first(v.name)},`,
+      "",
+      `Please confirm this is your email address for your ${sign()} account. Open this link within ${v.hours} hours:`,
+      "",
+      v.link,
+      "",
+      "If you did not make an account with us, ignore this email.",
+      "",
+      sign(),
+    ].join("\n"),
+    sensitive: true,
+  };
+}

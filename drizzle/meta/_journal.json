@@ -148,6 +148,13 @@
       "when": 1796677473768,
       "tag": "0020_more_currencies",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796678073768,
+      "tag": "0021_email_verification",
+      "breakpoints": true
     }
   ]
 }

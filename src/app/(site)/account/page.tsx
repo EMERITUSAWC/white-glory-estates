@@ -10,6 +10,8 @@ import { PropertyCard } from "@/components/site/PropertyCard";
 import { signOutAction } from "./actions";
 import { SaveButton } from "@/components/site/SaveButton";
 import { formatDate } from "@/lib/locale";
+import { channelLive } from "@/lib/notify/providers";
+import { ConfirmEmailNotice } from "./AccountForms";
 
 export const metadata = { title: "My account", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -38,6 +40,7 @@ export default async function Account() {
           <form action={signOutAction}><button className="underline underline-offset-4">Sign out</button></form>
         </div>
       </div>
+      {!me.emailVerifiedAt && channelLive("email") ? <ConfirmEmailNotice email={me.email} /> : null}
 
       <section className="mt-10" aria-labelledby="enq-h">
         <h2 id="enq-h" className="text-3xl">My enquiries</h2>

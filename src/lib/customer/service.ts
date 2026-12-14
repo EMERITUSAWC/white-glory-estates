@@ -11,6 +11,7 @@ import { normalisePhone } from "@/lib/submission/service";
 import { isPubliclyVisible } from "@/lib/property/lifecycle";
 import type { PropertyStatus } from "@/lib/property/lifecycle";
 import { ACCOUNT_CONSENT_VERSION, DELETED_EMAIL_DOMAIN, MAX_SAVED, customerEnquiryLabel } from "./constants";
+import { sendEmailConfirmation } from "./verify";
 
 export class CustomerError extends Error {}
 
@@ -52,12 +53,17 @@ export async function registerCustomer(db: Db, raw: SignUpInput, ctx: { ip?: str
     return u.id;
   });
   await writeAudit(db, { actorUserId: id, action: "customer.registered", entityType: "customer", entityId: id, ip: hashAddress(ctx.ip) });
+  try {
+    await sendEmailConfirmation(db, id);
+  } catch (e) {
+    console.error("[notify] could not queue the email confirmation", e);
+  }
   return { userId: id };
 }
 
 export async function getProfile(db: Db, userId: string) {
   const [r] = await db
-    .select({ userId: customers.userId, name: customers.fullName, phone: customers.phone, email: users.email, createdAt: customers.createdAt, closedAt: customers.closedAt })
+    .select({ userId: customers.userId, name: customers.fullName, phone: customers.phone, email: users.email, emailVerifiedAt: users.emailVerifiedAt, createdAt: customers.createdAt, closedAt: customers.closedAt })
     .from(customers)
     .innerJoin(users, eq(users.id, customers.userId))
     .where(eq(customers.userId, userId));

@@ -19,4 +19,5 @@ export const TEMPLATE_LABELS: Record<string, string> = {
   "submission.receipt": "Receipt with tracking code",
   "password.reset": "Password reset link",
   "password.changed": "Password changed notice",
+  "email.confirm": "Email confirmation link",
 };

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState, useRef } from "react";
 import { ACCOUNT_CONSENT_TEXT } from "@/lib/customer/constants";
 import { btn, btnQuiet, field, label } from "@/components/ui";
-import { changePasswordAction, closeAccountAction, signInAction, signUpAction, updateProfileAction, type AccState } from "./actions";
+import { changePasswordAction, closeAccountAction, confirmEmailAction, resendConfirmationAction, signInAction, signUpAction, updateProfileAction, type AccState } from "./actions";
 
 const msg = (s: AccState) =>
   s?.error ? <p role="alert" className="rounded-md border border-danger/40 bg-white px-4 py-3 text-sm text-danger">{s.error}</p> : s?.ok ? <p role="status" className="rounded-md border border-forest-700/30 bg-forest-100 px-4 py-3 text-sm">{s.ok}</p> : null;
@@ -89,6 +89,35 @@ export function CloseForm() {
         <span>I understand this closes my account for good and removes my saved properties.</span>
       </label>
       <button disabled={pending} className={`${btnQuiet} border-danger/50 text-danger`}>{pending ? "Closing" : "Close my account"}</button>
+    </form>
+  );
+}
+
+export function ConfirmEmailNotice({ email }: { email: string }) {
+  const [state, run, pending] = useActionState(resendConfirmationAction, undefined);
+  return (
+    <div role="status" className="mt-6 rounded-md border border-gold bg-white px-4 py-3 text-sm">
+      <p>Please confirm your email address. We sent a link to <span className="font-medium">{email}</span>.</p>
+      {state ? <div className="mt-2">{msg(state)}</div> : (
+        <form action={run} className="mt-2"><button disabled={pending} className="underline underline-offset-4">{pending ? "Sending" : "Send the link again"}</button></form>
+      )}
+    </div>
+  );
+}
+
+export function ConfirmEmailButton({ token }: { token: string }) {
+  const [state, run, pending] = useActionState(confirmEmailAction.bind(null, token), undefined);
+  if (state) {
+    return (
+      <div className="space-y-4">
+        {msg(state)}
+        <Link className={`${btn} inline-block`} href="/account">Go to my account</Link>
+      </div>
+    );
+  }
+  return (
+    <form action={run}>
+      <button disabled={pending} className={`${btn} py-3 text-base`}>{pending ? "Confirming" : "Confirm my email"}</button>
     </form>
   );
 }
