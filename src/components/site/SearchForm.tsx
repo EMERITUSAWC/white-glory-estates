@@ -1,5 +1,6 @@
 import { CATEGORIES, PROPERTY_TYPES, REGIONS } from "@/lib/property/constants";
 import type { PublicFilter } from "@/lib/property/public";
+import { currencyOptionLabel, defaultCurrency, enabledCurrencies } from "@/lib/locale";
 
 const sel = "mt-1 w-full rounded-md border border-line bg-white px-3 py-2.5 text-base";
 const lab = "block text-sm font-medium text-charcoal";
@@ -55,9 +56,8 @@ export function SearchForm({ f, action = "/properties", tone = "light" }: { f: P
         </label>
         <label className={lab}>
           Currency
-          <select name="currency" defaultValue={f.currency ?? "GHS"} className={sel}>
-            <option value="GHS">GH₵ (cedis)</option>
-            <option value="USD">US$ (dollars)</option>
+          <select name="currency" defaultValue={f.currency ?? defaultCurrency()} className={sel}>
+            {enabledCurrencies().map((c) => <option key={c} value={c}>{currencyOptionLabel(c)}</option>)}
           </select>
         </label>
         <label className={lab}>

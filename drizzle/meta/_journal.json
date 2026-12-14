@@ -141,6 +141,13 @@
       "when": 1796676873768,
       "tag": "0019_notifications_protect",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796677473768,
+      "tag": "0020_more_currencies",
+      "breakpoints": true
     }
   ]
 }

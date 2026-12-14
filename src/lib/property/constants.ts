@@ -29,7 +29,7 @@ export const REGIONS = [
 ] as const;
 
 export const FURNISHING = ["unfurnished", "semi_furnished", "furnished"] as const;
-export const CURRENCIES = ["GHS", "USD"] as const;
+export { CURRENCIES } from "@/lib/locale";
 export const RENT_PERIODS = ["month", "quarter", "year"] as const;
 
 export function formatPrice(minor: number, currency: string): string {

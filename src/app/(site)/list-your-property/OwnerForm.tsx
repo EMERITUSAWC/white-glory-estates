@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
-import { CATEGORIES, CURRENCIES, PROPERTY_TYPES, REGIONS, RENT_PERIODS } from "@/lib/property/constants";
+import { CATEGORIES, PROPERTY_TYPES, REGIONS, RENT_PERIODS } from "@/lib/property/constants";
+import { currencyOptionLabel } from "@/lib/locale";
 import { LISTING_TYPES } from "@/lib/property/lifecycle";
 import { CONSENT_TEXT, RELATIONSHIPS, RELATIONSHIP_LABELS } from "@/lib/submission/constants";
 import { btn, field, label } from "@/components/ui";
@@ -10,7 +11,7 @@ import { submitOwnerForm } from "./actions";
 
 const pretty = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " ");
 
-export function OwnerForm() {
+export function OwnerForm({ currencies }: { currencies: string[] }) {
   const [state, run, pending] = useActionState(submitOwnerForm, undefined);
   const v = state?.values ?? {};
   const [category, setCategory] = useState(v.category || "residential");
@@ -91,7 +92,7 @@ export function OwnerForm() {
             <input name="expectedPrice" inputMode="decimal" defaultValue={v.expectedPrice} className={field} placeholder="Optional" />
           </label>
           <label className={label}>Currency
-            <select name="currency" defaultValue={v.currency || "GHS"} className={field}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
+            <select name="currency" defaultValue={v.currency || currencies[0]} className={field}>{currencies.map((c) => <option key={c} value={c}>{currencyOptionLabel(c)}</option>)}</select>
           </label>
         </div>
         {listing === "rent" ? (

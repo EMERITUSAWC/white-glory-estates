@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  formatCalendarDate, formatDate, formatMinor, formatMonth, localeSettings, localInputToUtc, timeZoneLabel, utcToLocalInput,
+  enabledCurrencies, formatCalendarDate, formatDate, formatMinor, formatMonth, localeSettings, localInputToUtc, timeZoneLabel, utcToLocalInput,
 } from "@/lib/locale";
 import { formatMoney } from "@/lib/finance/constants";
 import { formatPrice } from "@/lib/property/constants";
+import { parsePublicFilter } from "@/lib/property/public";
 
 describe("locale settings", () => {
   it("defaults to UK English and Accra time", () => {
@@ -27,8 +28,14 @@ describe("money", () => {
     expect(formatPrice(150_050, "USD")).toBe("US$1,500.5");
     expect(formatPrice(250_000_000, "GHS")).toBe("GH₵2,500,000");
   });
-  it("knows currencies with no minor unit", () => {
-    expect(formatMinor(150_000, "XOF", { locale: "en-GB" })).toBe("CFA150,000");
+  it("shows CFA francs with no decimals, still stored in hundredths", () => {
+    expect(formatMinor(150_000, "XOF", { locale: "en-GB" })).toBe("CFA1,500");
+    expect(formatMinor(150_050, "XOF", { locale: "en-GB", fixed: true })).toBe("CFA1,501");
+  });
+  it("offers the currencies the agency chose, GHS first by default", () => {
+    expect(enabledCurrencies({})).toEqual(["GHS", "USD"]);
+    expect(enabledCurrencies({ APP_CURRENCIES: "ngn, usd, NGN, FAKE" })).toEqual(["NGN", "USD"]);
+    expect(enabledCurrencies({ APP_CURRENCIES: "FAKE" })).toEqual(["GHS", "USD"]);
   });
   it("shows an unknown currency by its code rather than guessing", () => {
     expect(formatMinor(1_000, "ABC", { locale: "en-GB" })).toBe("ABC 10");
@@ -68,5 +75,13 @@ describe("typed times to UTC", () => {
       const t = localInputToUtc("2026-12-14T16:30", tz)!;
       expect(utcToLocalInput(t, tz)).toBe("2026-12-14T16:30");
     }
+  });
+});
+
+describe("search by currency", () => {
+  it("accepts any stored currency in the address, in any case, and ignores others", () => {
+    expect(parsePublicFilter({ currency: "ngn" }).currency).toBe("NGN");
+    expect(parsePublicFilter({ currency: "XOF" }).currency).toBe("XOF");
+    expect(parsePublicFilter({ currency: "BTC" }).currency).toBeUndefined();
   });
 });

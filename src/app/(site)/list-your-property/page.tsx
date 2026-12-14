@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { OwnerForm } from "./OwnerForm";
+import { enabledCurrencies } from "@/lib/locale";
 
 export const metadata = {
   title: "List your property with us",
@@ -19,7 +20,7 @@ export default function ListYourProperty() {
         Want to know how we check a property before it carries our badge? <Link className="underline underline-offset-4" href="/how-we-verify">Read how we verify</Link>.
         Already sent a form? <Link className="underline underline-offset-4" href="/list-your-property/track">Track it here</Link>.
       </p>
-      <div className="mt-10"><OwnerForm /></div>
+      <div className="mt-10"><OwnerForm currencies={enabledCurrencies()} /></div>
     </div>
   );
 }

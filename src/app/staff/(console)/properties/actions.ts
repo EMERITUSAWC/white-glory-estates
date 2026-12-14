@@ -7,6 +7,7 @@ import { currentUserId } from "@/lib/auth/cookies";
 import { PermissionDenied } from "@/lib/rbac/access";
 import { assignAgent, changeStatus, createProperty, PropertyError, setFeatured, updateProperty, type PropertyInput } from "@/lib/property/service";
 import { PROPERTY_STATUSES, type PropertyStatus } from "@/lib/property/lifecycle";
+import { defaultCurrency } from "@/lib/locale";
 
 export type FormState = { error?: string; ok?: string; values?: Record<string, string> } | undefined;
 
@@ -39,7 +40,7 @@ function readProperty(f: FormData): PropertyInput & { agentUserId: string | null
     propertyType: text(f, "propertyType"),
     listingType: text(f, "listingType") as PropertyInput["listingType"],
     priceMinor: price !== null && Number.isFinite(price) ? price : null,
-    currency: (text(f, "currency") || "GHS") as PropertyInput["currency"],
+    currency: (text(f, "currency") || defaultCurrency()) as PropertyInput["currency"],
     rentPeriod: (text(f, "rentPeriod") || null) as PropertyInput["rentPeriod"],
     region: text(f, "region") as PropertyInput["region"],
     city: text(f, "city"),

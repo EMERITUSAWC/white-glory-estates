@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { CATEGORIES, CURRENCIES, FURNISHING, PROPERTY_TYPES, REGIONS, RENT_PERIODS } from "@/lib/property/constants";
+import { CATEGORIES, FURNISHING, PROPERTY_TYPES, REGIONS, RENT_PERIODS } from "@/lib/property/constants";
+import { currencyOptionLabel } from "@/lib/locale";
 import { LISTING_TYPES } from "@/lib/property/lifecycle";
 import { btn, field, label } from "@/components/ui";
 import type { FormState } from "./actions";
@@ -13,11 +14,13 @@ export function PropertyForm({
   initial,
   agents,
   submitLabel,
+  currencies,
 }: {
   action: (s: FormState, f: FormData) => Promise<FormState>;
   initial: Record<string, string>;
   agents: { userId: string; name: string }[];
   submitLabel: string;
+  currencies: string[];
 }) {
   const [state, run, pending] = useActionState(action, undefined);
   const v = { ...initial, ...(state?.values ?? {}) };
@@ -57,7 +60,7 @@ export function PropertyForm({
             <input name="price" inputMode="decimal" defaultValue={v.price} className={field} placeholder="e.g. 2500000" />
           </label>
           <label className={label}>Currency
-            <select name="currency" defaultValue={v.currency || "GHS"} className={field}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
+            <select name="currency" defaultValue={v.currency || currencies[0]} className={field}>{currencies.map((c) => <option key={c} value={c}>{currencyOptionLabel(c)}</option>)}</select>
           </label>
         </div>
         {listing !== "sale" ? (

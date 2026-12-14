@@ -54,37 +54,67 @@ export function timeZoneLabel(timeZone = localeSettings().timeZone): string {
 
 // ---------------------------------------------------------------- currencies
 
-export type CurrencyInfo = { code: string; symbol: string; name: string; minorDigits: number };
-
 /**
- * Display details for each currency. Adding one here does not let it be stored:
- * the database `currency` type and CURRENCIES in property/constants.ts decide that.
+ * Every currency the database can store. Amounts are always kept as hundredths of the main unit
+ * (pesewas, cents, kobo), whatever the currency, and never converted into each other.
+ * Which of these the agency offers is APP_CURRENCIES (see enabledCurrencies).
  */
-export const CURRENCY_INFO: Record<string, CurrencyInfo> = {
-  GHS: { code: "GHS", symbol: "GH₵", name: "Ghana cedi", minorDigits: 2 },
-  USD: { code: "USD", symbol: "US$", name: "US dollar", minorDigits: 2 },
-  GBP: { code: "GBP", symbol: "£", name: "Pound sterling", minorDigits: 2 },
-  EUR: { code: "EUR", symbol: "€", name: "Euro", minorDigits: 2 },
-  NGN: { code: "NGN", symbol: "₦", name: "Nigerian naira", minorDigits: 2 },
-  KES: { code: "KES", symbol: "KSh", name: "Kenyan shilling", minorDigits: 2 },
-  ZAR: { code: "ZAR", symbol: "R", name: "South African rand", minorDigits: 2 },
-  XOF: { code: "XOF", symbol: "CFA", name: "West African CFA franc", minorDigits: 0 },
+export const CURRENCIES = ["GHS", "USD", "GBP", "EUR", "NGN", "KES", "ZAR", "XOF"] as const;
+export type Currency = (typeof CURRENCIES)[number];
+
+/** `shownDigits` is how many decimals people expect to see; storage is always hundredths. */
+export type CurrencyInfo = { code: string; symbol: string; name: string; plural: string; shownDigits: number };
+
+export const CURRENCY_INFO: Record<Currency, CurrencyInfo> = {
+  GHS: { code: "GHS", symbol: "GH₵", name: "Ghana cedi", plural: "Ghana cedis", shownDigits: 2 },
+  USD: { code: "USD", symbol: "US$", name: "US dollar", plural: "US dollars", shownDigits: 2 },
+  GBP: { code: "GBP", symbol: "£", name: "Pound sterling", plural: "Pounds sterling", shownDigits: 2 },
+  EUR: { code: "EUR", symbol: "€", name: "Euro", plural: "Euros", shownDigits: 2 },
+  NGN: { code: "NGN", symbol: "₦", name: "Nigerian naira", plural: "Nigerian naira", shownDigits: 2 },
+  KES: { code: "KES", symbol: "KSh", name: "Kenyan shilling", plural: "Kenyan shillings", shownDigits: 2 },
+  ZAR: { code: "ZAR", symbol: "R", name: "South African rand", plural: "South African rand", shownDigits: 2 },
+  XOF: { code: "XOF", symbol: "CFA", name: "West African CFA franc", plural: "West African CFA francs", shownDigits: 0 },
 };
 
+export function isCurrency(v: unknown): v is Currency {
+  return typeof v === "string" && (CURRENCIES as readonly string[]).includes(v);
+}
+
 export function currencyInfo(code: string): CurrencyInfo {
-  return CURRENCY_INFO[code] ?? { code, symbol: `${code} `, name: code, minorDigits: 2 };
+  return isCurrency(code) ? CURRENCY_INFO[code] : { code, symbol: `${code} `, name: code, plural: code, shownDigits: 2 };
 }
 
 /**
- * Formats whole minor units with the currency's own symbol.
- * `fixed` shows every minor digit (finance pages); otherwise trailing zeros are dropped (listings).
+ * The currencies the agency offers, from APP_CURRENCIES ("GHS,USD" by default). The first is the default.
+ * Unknown codes are ignored, and if nothing valid is left the default list is used.
+ */
+export function enabledCurrencies(env: Env = processEnv()): Currency[] {
+  const list = (env.APP_CURRENCIES ?? "").split(",").map((c) => c.trim().toUpperCase()).filter(isCurrency);
+  const unique = [...new Set(list)];
+  return unique.length ? unique : ["GHS", "USD"];
+}
+
+export const defaultCurrency = (env: Env = processEnv()): Currency => enabledCurrencies(env)[0];
+
+/** The offered currencies, plus the record's own if it is no longer offered, so editing an older record never changes its currency. */
+export function currenciesFor(current: string | null | undefined, env: Env = processEnv()): Currency[] {
+  const list = enabledCurrencies(env);
+  return isCurrency(current) && !list.includes(current) ? [...list, current] : list;
+}
+
+/** "GH₵ (Ghana cedis)", for currency pickers. */
+export const currencyOptionLabel = (c: string) => `${currencyInfo(c).symbol.trim()} (${currencyInfo(c).plural})`;
+
+/**
+ * Formats stored hundredths with the currency's own symbol.
+ * `fixed` shows every decimal people expect (finance pages); otherwise trailing zeros are dropped (listings).
  */
 export function formatMinor(minor: number, currency: string, opts: { fixed?: boolean; locale?: string } = {}): string {
   const info = currencyInfo(currency);
-  const major = minor / 10 ** info.minorDigits;
+  const major = minor / 100;
   const text = major.toLocaleString(opts.locale ?? localeSettings().locale, {
-    minimumFractionDigits: opts.fixed ? info.minorDigits : 0,
-    maximumFractionDigits: info.minorDigits,
+    minimumFractionDigits: opts.fixed ? info.shownDigits : 0,
+    maximumFractionDigits: info.shownDigits,
   });
   return `${info.symbol}${text}`;
 }

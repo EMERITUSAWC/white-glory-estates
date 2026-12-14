@@ -6,6 +6,7 @@ import { listMedia, type MediaItem } from "@/lib/media/service";
 import { publicVerificationFor, type PublicVerification } from "@/lib/verification/state";
 import { ALL_PROPERTY_TYPES, CATEGORIES, PROPERTY_TYPES, REGIONS, formatPrice } from "./constants";
 import { LISTING_TYPES, type ListingType, type PropertyStatus } from "./lifecycle";
+import { defaultCurrency, isCurrency, type Currency } from "@/lib/locale";
 
 /**
  * Everything the public site may know about a property. These queries select named columns only, so internal fields
@@ -162,7 +163,7 @@ export type PublicFilter = {
   q?: string;
   minPrice?: number; // major units
   maxPrice?: number;
-  currency?: "GHS" | "USD";
+  currency?: Currency;
   beds?: number;
   scope?: "live" | "closed";
   sort?: PublicSort;
@@ -197,7 +198,8 @@ export function parsePublicFilter(raw: Raw): PublicFilter {
   if (f.minPrice === undefined) delete f.minPrice;
   if (f.maxPrice === undefined) delete f.maxPrice;
   const cur = one(raw.currency);
-  if (cur === "USD" || cur === "GHS") f.currency = cur;
+  const curUp = cur?.toUpperCase();
+  if (isCurrency(curUp)) f.currency = curUp;
   const beds = num(one(raw.beds));
   if (beds && beds >= 1 && beds <= 10) f.beds = Math.floor(beds);
   if (one(raw.closed) === "1") f.scope = "closed";
@@ -220,7 +222,7 @@ export async function searchPublic(db: Db, storage: Storage, f: PublicFilter = {
   if (f.city) where.push(ilike(properties.city, escapeLike(f.city)));
   if (f.beds) where.push(gte(properties.bedrooms, f.beds));
   if (f.minPrice !== undefined || f.maxPrice !== undefined) {
-    where.push(eq(properties.currency, f.currency ?? "GHS"));
+    where.push(eq(properties.currency, f.currency ?? defaultCurrency()));
     if (f.minPrice !== undefined) where.push(gte(properties.priceMinor, Math.round(f.minPrice * 100)));
     if (f.maxPrice !== undefined) where.push(lte(properties.priceMinor, Math.round(f.maxPrice * 100)));
   }

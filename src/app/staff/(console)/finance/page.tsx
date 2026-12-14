@@ -5,7 +5,7 @@ import { EXPENSE_LABELS, MONTH_RE, formatMoney, type ExpenseCategory } from "@/l
 import { currentMonth, monthReport } from "@/lib/finance/reports";
 import { propertiesNeedingDeal } from "@/lib/finance/service";
 import { field, btn } from "@/components/ui";
-import { formatMonth } from "@/lib/locale";
+import { currencyInfo, formatMonth } from "@/lib/locale";
 
 export const metadata = { title: "Finance", robots: { index: false, follow: false } };
 
@@ -41,7 +41,7 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
       ) : (
         report.map((c) => (
           <section key={c.currency} className="mt-8" aria-labelledby={`h-${c.currency}`}>
-            <h2 id={`h-${c.currency}`} className="text-2xl">{c.currency === "USD" ? "US dollars" : "Ghana cedis"}</h2>
+            <h2 id={`h-${c.currency}`} className="text-2xl">{currencyInfo(c.currency).plural}</h2>
             <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 ["Deals closed", String(c.dealsClosed)],

@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { db } from "@/db/client";
 import { SubmissionError, submitProperty, trackSubmission, type SubmissionInput } from "@/lib/submission/service";
 import { channelLive } from "@/lib/notify/providers";
+import { defaultCurrency } from "@/lib/locale";
 
 export type OwnerFormState =
   | { error?: string; values?: Record<string, string>; done?: { reference: string; accessCode: string; emailed: boolean } }
@@ -39,7 +40,7 @@ export async function submitOwnerForm(_: OwnerFormState, f: FormData): Promise<O
     city: text(f, "city"),
     neighbourhood: text(f, "neighbourhood"),
     expectedPrice: price === "" ? null : Number(price),
-    currency: text(f, "currency") || "GHS",
+    currency: text(f, "currency") || defaultCurrency(),
     rentPeriod: text(f, "rentPeriod") || null,
     description: text(f, "description"),
     consent: f.get("consent") === "yes",

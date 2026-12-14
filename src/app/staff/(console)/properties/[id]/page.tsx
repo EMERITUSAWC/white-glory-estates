@@ -20,7 +20,7 @@ import { getVerification, approvalGaps } from "@/lib/verification/service";
 import { CHECKER_LABELS, FACT_STEPS, STEP_LABELS, type CheckerType } from "@/lib/verification/constants";
 import { StatusForm } from "../StatusForm";
 import { changeStatusAction, featureAction, updatePropertyAction } from "../actions";
-import { formatCalendarDate, formatDate } from "@/lib/locale";
+import { currenciesFor, formatCalendarDate, formatDate } from "@/lib/locale";
 
 export const metadata = { title: "Property", robots: { index: false, follow: false } };
 
@@ -118,7 +118,7 @@ export default async function PropertyPage({ params, searchParams }: { params: P
 
         <div className="mt-8">
           {canEdit ? (
-            <PropertyForm action={updatePropertyAction.bind(null, p.id)} initial={propertyToValues(p)} agents={agents} submitLabel="Save changes" />
+            <PropertyForm action={updatePropertyAction.bind(null, p.id)} initial={propertyToValues(p)} agents={agents} submitLabel="Save changes" currencies={currenciesFor(p.currency)} />
           ) : (
             <p className="text-sm text-charcoal-soft">Your role can view this property but not edit it.</p>
           )}

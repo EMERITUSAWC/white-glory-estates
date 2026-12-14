@@ -7,6 +7,7 @@ import { currentUserId } from "@/lib/auth/cookies";
 import { PermissionDenied } from "@/lib/rbac/access";
 import { EXPENSE_CATEGORIES, PAYMENT_METHODS, parseMoney, parsePercentToBp } from "@/lib/finance/constants";
 import { FinanceError, recordDeal, recordExpense, recordPayment, recordPayout, voidDeal, voidExpense, voidPayment, voidPayout } from "@/lib/finance/service";
+import { defaultCurrency, isCurrency, type Currency } from "@/lib/locale";
 
 export type FinState = { error?: string; ok?: string; values?: Record<string, string> } | undefined;
 
@@ -109,7 +110,7 @@ export async function recordExpenseAction(_: FinState, f: FormData): Promise<Fin
   const category = text(f, "category");
   if (!EXPENSE_CATEGORIES.includes(category as never)) return { error: "Choose a category.", values: v };
   try {
-    await recordExpense(db, await actor(), { category: category as never, amountMinor, currency: text(f, "currency") === "USD" ? "USD" : "GHS", spentOn: text(f, "date"), description: text(f, "description"), propertyId: null });
+    await recordExpense(db, await actor(), { category: category as never, amountMinor, currency: isCurrency(text(f, "currency")) ? (text(f, "currency") as Currency) : defaultCurrency(), spentOn: text(f, "date"), description: text(f, "description"), propertyId: null });
     refresh();
     return { ok: "Expense recorded.", values: { date: v.date, category: v.category, currency: v.currency } };
   } catch (e) {
