@@ -1,6 +1,6 @@
 # White Glory Estates and Properties: Development Status
 
-Last updated: 7 December 2026 (Phase 6 added)
+Last updated: 14 December 2026 (global-ready and messaging work on branches, see docs/INVENTORY.md)
 
 ## Deployment readiness
 
@@ -95,6 +95,17 @@ Not ready. This is an early build (Phases 0 to 10 of 11, plus the staff admin sc
 - Staff admin screen (Team, in the staff menu, needs employee.manage):
   - Add a person (temporary password shown once, forced change at first sign-in), change role and department, suspend, reactivate, deactivate, give a new temporary password, reset two-factor. Staff change their own password at /staff/password.
   - Rules: you cannot manage or hand out powers you lack, you cannot change your own role, customers are never touched, and the last active Super Administrator can never be removed. Everything is audited and no password is ever written to the audit log.
+
+## 14 December 2026: coded on branches, not yet through the full test run
+
+- Locale layer: APP_LOCALE, APP_TIME_ZONE and APP_CURRENCIES; viewing times typed in the agency's zone.
+- Outbox for email, SMS and WhatsApp with Resend, Hubtel, Twilio and Meta WhatsApp (all off by default).
+- Alerts: agent on a new or reassigned enquiry, customer receipt, viewing booked or cancelled, owner submission receipt with code.
+- Forgot password for customers and staff; customers confirm their email.
+- 8 currencies; guard against two staff overwriting each other's property edits.
+- English and French wording for the public browsing pages.
+- GitHub Actions workflow (blocked until the account's GitHub billing lock is lifted).
+- New migrations 0018 to 0021 were applied to a real PostgreSQL 16 and their triggers tried by hand. Provider requests and wording catalogues were checked with Node. Vitest, typecheck, lint and build were not run, because the project's packages are not installed in this build environment yet.
 
 ## In progress
 
