@@ -9,6 +9,7 @@ import { Gallery, type GalleryPhoto, type GalleryVideo } from "@/components/site
 import { EnquiryLinks } from "@/components/site/EnquiryLinks";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { CheckedPanel } from "@/components/site/CheckedPanel";
+import { AreaMap } from "@/components/site/AreaMap";
 import { safeJson, siteSettings } from "@/lib/site";
 import { currentCustomerId } from "@/lib/auth/cookies";
 import { getProfile, isSaved } from "@/lib/customer/service";
@@ -126,6 +127,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
               <p className="mt-3 text-sm text-charcoal-soft">{t("prop.landNote")}</p>
             </section>
           )}
+          {p.area && <AreaMap area={p.area} place={placeText(p) || p.title} />}
           <CheckedPanel v={p.verification} closed={p.closed} />
         </div>
         <aside className="lg:sticky lg:top-6 lg:self-start">

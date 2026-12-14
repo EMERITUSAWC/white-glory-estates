@@ -30,6 +30,12 @@ const int = (f: FormData, k: string) => {
   return v === "" ? null : Number.isFinite(Number(v)) ? Math.round(Number(v)) : null;
 };
 
+/** A map coordinate typed by staff. Empty means none; anything that is not a number is passed on so the check can reject it. */
+function coord(f: FormData, key: string): number | null {
+  const v = text(f, key).replace(",", ".");
+  return v === "" ? null : Number(v);
+}
+
 function readProperty(f: FormData): PropertyInput & { agentUserId: string | null } {
   const priceText = text(f, "price").replace(/[,\s]/g, "");
   const price = priceText === "" ? null : Math.round(Number(priceText) * 100);
@@ -46,6 +52,8 @@ function readProperty(f: FormData): PropertyInput & { agentUserId: string | null
     city: text(f, "city"),
     neighbourhood: text(f, "neighbourhood"),
     addressLine: text(f, "addressLine"),
+    latitude: coord(f, "latitude"),
+    longitude: coord(f, "longitude"),
     bedrooms: int(f, "bedrooms"),
     bathrooms: int(f, "bathrooms"),
     parkingSpaces: int(f, "parkingSpaces"),

@@ -235,3 +235,25 @@ describe("two people editing at once", () => {
     await expect(updateProperty(db, admin, p.id, { title: "Should not save this title" }, { expectedVersion: "yesterday" })).rejects.toThrow(PropertyError);
   });
 });
+
+describe("map location", () => {
+  it("needs both latitude and longitude, or neither", async () => {
+    await expect(createProperty(db, admin, { ...base, latitude: 5.6 })).rejects.toThrow(PropertyError);
+    await expect(createProperty(db, admin, { ...base, longitude: -0.18 })).rejects.toThrow(PropertyError);
+    const p = await createProperty(db, admin, { ...base, latitude: 5.6037, longitude: -0.187 });
+    expect(p.latitude).toBe(5.6037);
+    expect(p.longitude).toBe(-0.187);
+  });
+
+  it("refuses places that cannot exist", async () => {
+    await expect(createProperty(db, admin, { ...base, latitude: 95, longitude: 0 })).rejects.toThrow(PropertyError);
+    await expect(createProperty(db, admin, { ...base, latitude: 0, longitude: 200 })).rejects.toThrow(PropertyError);
+    await expect(createProperty(db, admin, { ...base, latitude: Number.NaN, longitude: 0 })).rejects.toThrow(PropertyError);
+  });
+
+  it("can clear a location again", async () => {
+    const p = await createProperty(db, admin, { ...base, latitude: 5.6, longitude: -0.2 });
+    const cleared = await updateProperty(db, admin, p.id, { latitude: null, longitude: null });
+    expect(cleared.latitude).toBeNull();
+  });
+});

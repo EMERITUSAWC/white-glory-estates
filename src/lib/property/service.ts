@@ -35,6 +35,8 @@ export const propertyFields = z.object({
   city: z.string().trim().max(80).default(""),
   neighbourhood: z.string().trim().max(80).default(""),
   addressLine: z.string().trim().max(200).default(""),
+  latitude: z.number({ error: "Latitude must be a number, like 5.6037." }).min(-90, "Latitude must be between -90 and 90.").max(90, "Latitude must be between -90 and 90.").nullable().optional(),
+  longitude: z.number({ error: "Longitude must be a number, like -0.1870." }).min(-180, "Longitude must be between -180 and 180.").max(180, "Longitude must be between -180 and 180.").nullable().optional(),
   bedrooms: optInt,
   bathrooms: optInt,
   parkingSpaces: optInt,
@@ -53,6 +55,7 @@ function checked(input: PropertyInput) {
   if (!PROPERTY_TYPES[d.category].some((t) => t.value === d.propertyType)) {
     throw new PropertyError("That property type does not belong to the chosen category.");
   }
+  if ((d.latitude == null) !== (d.longitude == null)) throw new PropertyError("Give both latitude and longitude, or leave both empty.");
   if (d.listingType === "rent" && d.priceMinor && !d.rentPeriod) throw new PropertyError("Say whether the rent is per month, quarter or year.");
   return d;
 }

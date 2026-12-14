@@ -258,6 +258,8 @@ export type PublicProperty = PublicCard & {
   land: { label: string; value: string }[];
   verification: PublicVerification;
   media: MediaItem[];
+  /** Rough area only: rounded in the database to 2 decimal places (about 1 km), so the exact spot never leaves it. */
+  area: { lat: number; lng: number } | null;
   postedAt: Date | null;
   updatedAt: Date;
 };
@@ -281,6 +283,8 @@ export async function getPublicBySlug(db: Db, storage: Storage, slug: string): P
       furnishing: properties.furnishing,
       parkingSpaces: properties.parkingSpaces,
       landDetails: properties.landDetails,
+      areaLat: sql<number | null>`round(${properties.latitude}::numeric, 2)::float8`,
+      areaLng: sql<number | null>`round(${properties.longitude}::numeric, 2)::float8`,
       updatedAt: properties.updatedAt,
     })
     .from(properties)
@@ -303,6 +307,7 @@ export async function getPublicBySlug(db: Db, storage: Storage, slug: string): P
     parkingSpaces: r.parkingSpaces,
     land: LAND_LABELS.map(([k, label]) => ({ label, value: r.landDetails[k] ?? "" })).filter((x) => x.value),
     media,
+    area: r.areaLat !== null && r.areaLng !== null ? { lat: Number(r.areaLat), lng: Number(r.areaLng) } : null,
     postedAt: posted?.at ? new Date(posted.at) : null,
     updatedAt: r.updatedAt,
   };

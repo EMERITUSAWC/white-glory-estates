@@ -222,3 +222,18 @@ describe("structured data and contact links", () => {
     expect(whatsappLink("233241234567", "Hi there")).toBe("https://wa.me/233241234567?text=Hi%20there");
   });
 });
+
+describe("the area map", () => {
+  it("shows only the rough area, never the exact spot", async () => {
+    const p = await make({ title: `${tag} mapped`, latitude: 5.603716, longitude: -0.186964 });
+    const shown = await getPublicBySlug(db, storage, p.slug);
+    expect(shown?.area).toEqual({ lat: 5.6, lng: -0.19 });
+    expect(JSON.stringify(shown)).not.toContain("5.603716");
+    expect(JSON.stringify(shown)).not.toContain("0.186964");
+  });
+
+  it("shows no map when the property has no location", async () => {
+    const p = await make({ title: `${tag} unmapped` });
+    expect((await getPublicBySlug(db, storage, p.slug))?.area).toBeNull();
+  });
+});

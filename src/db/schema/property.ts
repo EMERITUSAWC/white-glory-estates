@@ -1,4 +1,4 @@
-import { bigint, boolean, index, integer, jsonb, pgEnum, pgSequence, pgTable, text, timestamp, uuid, date } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, doublePrecision, index, integer, jsonb, pgEnum, pgSequence, pgTable, text, timestamp, uuid, date } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { users } from "./identity";
 import { LISTING_TYPES, PROPERTY_STATUSES } from "@/lib/property/lifecycle";
@@ -34,6 +34,9 @@ export const properties = pgTable(
     city: text("city").notNull().default(""),
     neighbourhood: text("neighbourhood").notNull().default(""),
     addressLine: text("address_line").notNull().default(""),
+    /** Exact spot, for staff. The public page only ever shows it rounded to about 1 km. */
+    latitude: doublePrecision("latitude"),
+    longitude: doublePrecision("longitude"),
     bedrooms: integer("bedrooms"),
     bathrooms: integer("bathrooms"),
     parkingSpaces: integer("parking_spaces"),
@@ -54,6 +57,9 @@ export const properties = pgTable(
     index("properties_listing_status_idx").on(t.listingType, t.status),
     index("properties_location_idx").on(t.region, t.city),
     index("properties_agent_idx").on(t.agentUserId),
+    check("properties_latitude_range", sql`${t.latitude} IS NULL OR (${t.latitude} BETWEEN -90 AND 90)`),
+    check("properties_longitude_range", sql`${t.longitude} IS NULL OR (${t.longitude} BETWEEN -180 AND 180)`),
+    check("properties_lat_lng_together", sql`(${t.latitude} IS NULL) = (${t.longitude} IS NULL)`),
   ],
 );
 

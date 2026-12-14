@@ -93,6 +93,13 @@ export function PropertyForm({
           <input name="addressLine" defaultValue={v.addressLine} className={field} />
           <span className="mt-1 block text-xs text-charcoal-soft">Internal. It is not shown on the public site.</span>
         </label>
+        <label className={label}>Latitude
+          <input name="latitude" defaultValue={v.latitude} inputMode="decimal" placeholder="5.6037" className={field} />
+        </label>
+        <label className={label}>Longitude
+          <input name="longitude" defaultValue={v.longitude} inputMode="decimal" placeholder="-0.1870" className={field} />
+          <span className="mt-1 block text-xs text-charcoal-soft">Optional. The public map shows only the area, to about 1 km, never the exact spot.</span>
+        </label>
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-3">

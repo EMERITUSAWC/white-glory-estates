@@ -1,6 +1,6 @@
 /**
  * Content-Security-Policy. Scripts run only if they carry this request's one-time code (nonce), so injected script is blocked.
- * Inline styles are allowed because React writes some style attributes. Frames are limited to the video players we embed.
+ * Inline styles are allowed because React writes some style attributes. Frames are limited to the video players and the OpenStreetMap area map we embed.
  */
 export type CspOptions = { nonce: string; dev?: boolean; mediaBaseUrl?: string | null; https?: boolean };
 
@@ -25,7 +25,7 @@ export function buildCsp({ nonce, dev = false, mediaBaseUrl, https = true }: Csp
     `media-src ${["'self'", ...(media ? [media] : [])].join(" ")}`,
     "font-src 'self' data:",
     `connect-src 'self'${dev ? " ws: wss:" : ""}`,
-    "frame-src https://www.youtube-nocookie.com https://player.vimeo.com",
+    "frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.openstreetmap.org",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
