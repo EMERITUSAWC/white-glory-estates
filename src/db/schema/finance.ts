@@ -6,6 +6,7 @@ import { enquiries } from "./enquiry";
 import { COMMISSION_BASES, EXPENSE_CATEGORIES, PAYMENT_METHODS } from "@/lib/finance/constants";
 
 export const dealRefSeq = pgSequence("deal_ref_seq", { startWith: 1001, increment: 1 });
+export const receiptNumberSeq = pgSequence("receipt_number_seq", { startWith: 1001, increment: 1 });
 export const paymentMethod = pgEnum("payment_method", PAYMENT_METHODS);
 export const commissionBasis = pgEnum("commission_basis", COMMISSION_BASES);
 export const expenseCategory = pgEnum("expense_category", EXPENSE_CATEGORIES);
@@ -71,6 +72,8 @@ export const commissionPayments = pgTable(
     receivedOn: date("received_on").notNull(),
     method: paymentMethod("method").notNull(),
     reference: text("reference").notNull().default(""),
+    /** The number printed on the client's receipt. Given once, never reused, never changed. */
+    receiptNumber: text("receipt_number").notNull().unique().default(sql`'RCT-' || lpad(nextval('receipt_number_seq')::text, 6, '0')`),
     recordedBy: uuid("recorded_by").notNull().references(() => users.id),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     ...voidColumns,

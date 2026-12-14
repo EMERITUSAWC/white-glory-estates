@@ -150,3 +150,12 @@ Rules:
 
 Not yet tried against live Resend, Hubtel, Twilio or Meta accounts.
 
+
+## 10. Invoices and receipts
+
+- On a deal's page in Finance, "Download the invoice (PDF)" gives the client's commission invoice. Its number is the deal's number with INV in front (DEAL-001042 becomes INV-001042), so it never changes.
+- Every payment recorded on a deal gets its own receipt number (RCT-001001 and up), given by the database once and never reused. Each payment has a "Receipt (PDF)" link.
+- A voided deal or payment still prints, with a red VOID notice, so the record matches what was handed out.
+- Only staff whose role may see finance can print them, and every print is written to the audit log.
+- Company details at the top come from BUSINESS_ADDRESS, BUSINESS_PHONE, BUSINESS_TIN and BUSINESS_REGISTRATION_NUMBER.
+- These are commission invoices only. Before charging VAT or the other levies on them, check with an accountant whether the agency must register for VAT and issue GRA E-VAT invoices; that is not built.

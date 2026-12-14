@@ -162,6 +162,13 @@
       "when": 1796678673768,
       "tag": "0022_property_location",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796679273768,
+      "tag": "0023_receipt_numbers",
+      "breakpoints": true
     }
   ]
 }
