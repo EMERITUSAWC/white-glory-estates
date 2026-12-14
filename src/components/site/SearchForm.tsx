@@ -8,7 +8,7 @@ const lab = "block text-sm font-medium text-charcoal";
 
 /** A plain GET form: every search is a shareable address that works without scripts. */
 export function SearchForm({ f, action = "/properties", tone = "light" }: { f: PublicFilter; action?: string; tone?: "light" | "dark" }) {
-  const types = Object.entries(PROPERTY_TYPES).flatMap(([cat, list]) => list.map((t) => ({ ...t, cat })));
+  const types = Object.entries(PROPERTY_TYPES).flatMap(([cat, list]) => list.map((pt) => ({ ...pt, cat })));
   return (
     <form action={action} method="get" className={`rounded-lg p-5 sm:p-6 ${tone === "dark" ? "bg-ivory text-charcoal shadow-xl" : "border border-line bg-ivory-deep"}`}>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -27,8 +27,8 @@ export function SearchForm({ f, action = "/properties", tone = "light" }: { f: P
             <option value="">{t("search.anyKind")}</option>
             {CATEGORIES.map((c) => (
               <optgroup key={c} label={t(`category.${c}`)}>
-                {types.filter((t) => t.cat === c).map((t) => (
-                  <option key={t.value} value={t.value}>{t.label}</option>
+                {types.filter((pt) => pt.cat === c).map((pt) => (
+                  <option key={pt.value} value={pt.value}>{pt.label}</option>
                 ))}
               </optgroup>
             ))}

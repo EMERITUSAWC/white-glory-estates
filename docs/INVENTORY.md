@@ -30,7 +30,7 @@ Updated 14 December 2026, evening. Work coded today sits on branches and has not
 | 13 | Backups | Needs improvement | Not scheduled, not off site, not encrypted |
 | 14 | Email, SMS and WhatsApp | Needs improvement | Outbox and four providers coded, off until keys exist; database rules checked on real PostgreSQL; full tests not yet run |
 | 15 | Self-service password reset | Needs improvement | Coded for customers and staff, not yet tested |
-| 16 | Languages (i18n) | Incomplete | Public browsing pages in English and French; owner form, account pages and staff screens still English only; French needs a native check |
+| 16 | Languages (i18n) | Needs improvement | Every public page in English and French (288 phrases), browser forms included; staff screens and the editable About, Contact and legal pages stay English; French needs a native check |
 | 17 | Currencies | Needs improvement | 8 currencies, chosen by APP_CURRENCIES; not yet tested |
 | 18 | Time zones | Needs improvement | One setting for the agency's zone; not yet tested |
 | 19 | Swappable SMS and payment providers | Needs improvement | SMS and WhatsApp swappable; no online payments (not needed yet for an agency) |
@@ -40,7 +40,7 @@ Updated 14 December 2026, evening. Work coded today sits on branches and has not
 | 23 | Automatic tests on GitHub | Needs improvement | Workflow written; GitHub Actions blocked by the account billing lock |
 | 24 | Design system | Needs improvement | Own White Glory brand tokens, kept on purpose |
 
-Score: 4 Excellent, 18 Needs improvement, 2 Incomplete, 0 Critical = 1,820 of 2,400, about **76% coded**. Earlier today it was about 64%.
+Score: 4 Excellent, 19 Needs improvement, 1 Incomplete, 0 Critical = 1,860 of 2,400, about **78% coded**. Earlier today it was about 64%.
 
 ## Branches waiting for the test run
 
@@ -55,7 +55,7 @@ White Glory keeps its own brand (forest green, ivory, champagne gold, Cormorant 
 ## Upgrade roadmap (in order)
 
 1. Run every test on today's branches and fix what fails, then merge into `develop`.
-2. Finish languages: owner form, account pages, how-we-verify, staff screens; a language switcher per visitor.
+2. Languages: a switcher per visitor, the how-we-verify page, property status names, then staff screens.
 3. Default share image and a map (map needs a key).
 4. Invoices and receipts as PDFs in finance.
 5. Scheduled, off-site, encrypted backups.
