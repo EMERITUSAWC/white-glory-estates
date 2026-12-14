@@ -21,6 +21,7 @@ Set these on the server. Never put them in the code or commit them.
 | `CLAMD_HOST`, `CLAMD_PORT`, `CLAMD_TIMEOUT_MS` | With scanning | Where the ClamAV scanner listens. Defaults `127.0.0.1`, `3310`, `20000`. |
 | `CSP_MODE` | No | Set `report-only` for a first trial on a new host: the security policy then warns in the browser console instead of blocking. Remove it afterwards. |
 | `BACKUP_DIR`, `BACKUP_KEEP` | No | Where backups go (default `./backups`) and how many to keep (default 14). |
+| `BACKUP_ENCRYPTION_KEY`, `BACKUP_S3_*` | No | Encrypted off-site copy; see section 4. |
 
 ## 2. First deploy
 
@@ -92,9 +93,26 @@ This was run for real on the development database: 31 tables restored with match
 4. For local storage, unpack the files: `tar -xzf backups/<folder>/files.tar.gz -C ./storage`
 5. Start the site and check that you can sign in and open a property.
 
-### Where to keep backups
+### Where to keep backups: the encrypted off-site copy
 
-Copy each backup folder to a different place from the site: another provider or an encrypted drive. Backups contain personal data and confidential property documents. The script restricts file permissions but does not encrypt the files, so use encrypted storage. **Not yet done:** the schedule and the off-site copy. Suggested: daily backup, weekly restore check, monthly look at one restored property.
+Coded, not yet switched on. When `BACKUP_S3_BUCKET` is set, `scripts/backup.ts` also:
+
+1. packs the backup folder, encrypts it with `BACKUP_ENCRYPTION_KEY` (AES-256-GCM, so any change to the file is detected), and
+2. uploads it to the bucket as `white-glory/wg-YYYYMMDDTHHMMSSZ.tar.gz.enc`, with a `.sha256` file beside it, then asks the bucket for the stored size and only reports success if it matches.
+
+Nothing goes off site unencrypted: with a bucket and no key, the backup stops before it starts. The script never deletes anything from the bucket. Set an expiry rule on the bucket instead (for example keep 35 days), and turn on object lock or versioning if the provider offers it, so a stolen key on the server cannot wipe the history.
+
+The key: make it once with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`, keep it in a password manager and somewhere offline, and never in the same place as the bucket's keys. Without it no off-site backup can be opened.
+
+To open an off-site backup: download the `.enc` file, then
+`BACKUP_ENCRYPTION_KEY=... npx tsx scripts/backup-decrypt.ts wg-20261214T020000Z.tar.gz.enc ./restored`
+It refuses a wrong key or a damaged file, checks the files against the manifest, and prints the folder to pass to `restore-check.ts`.
+
+### The nightly schedule
+
+`.github/workflows/backup.yml` runs the backup every night at 02:00 UTC and sends it off site. It is off until the repository variable `BACKUP_ENABLED` is `true` and its secrets are set (listed at the top of the file). It runs on GitHub, not on the Render web service, because that service sleeps when idle on the free plan and its disk is wiped on every redeploy. It needs GitHub Actions working on the account.
+
+Suggested routine: nightly backup (automatic), a weekly restore check of the newest off-site copy, and a monthly look at one restored property.
 
 ## 5. Two-factor sign-in
 
