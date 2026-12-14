@@ -23,7 +23,7 @@ Updated 14 December 2026, evening. Work coded today sits on branches and has not
 | 6 | Owner submissions and verification | Excellent | Tracking codes, four recorded checks, two-person approval |
 | 7 | Enquiries, CRM and viewings | Needs improvement | Agent alerts and customer viewing messages coded, not yet tested |
 | 8 | Customer accounts | Needs improvement | Password reset and email confirmation coded, not yet tested |
-| 9 | Finance and analytics | Needs improvement | Cash record only: no invoices, receipts, VAT or recurring rent |
+| 9 | Finance and analytics | Needs improvement | PDF invoices and numbered receipts coded, not yet tested; no VAT (needs an accountant's answer) or recurring rent |
 | 10 | Website and legal pages | Needs improvement | No page is live; privacy and terms need a Ghanaian lawyer |
 | 11 | Security hardening | Needs improvement | No Turnstile; `npm audit` never run |
 | 12 | Staff admin (Team) | Excellent | Tested with 27 browser checks |
@@ -44,8 +44,8 @@ Score: 4 Excellent, 20 Needs improvement, 0 Incomplete, 0 Critical = 1,900 of 2,
 
 ## Branches waiting for the test run
 
-Each branch builds on the one before, so `feat/map` holds all of today's work:
-`feat/locale`, `feat/notifications`, `feat/currencies`, `feat/edit-guard`, `feat/email-check`, `feat/ci`, `feat/i18n`, `feat/map`.
+Each branch builds on the one before, so `feat/documents` holds all of today's work:
+`feat/locale`, `feat/notifications`, `feat/currencies`, `feat/edit-guard`, `feat/email-check`, `feat/ci`, `feat/i18n`, `feat/map`, `feat/documents`.
 Once the packages are installed: run `npm ci`, the test database, `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` and `npx drizzle-kit generate` (must find nothing new), fix what fails, then merge into `develop`.
 
 ## Design system decision
@@ -57,7 +57,7 @@ White Glory keeps its own brand (forest green, ivory, champagne gold, Cormorant 
 1. Run every test on today's branches and fix what fails, then merge into `develop`.
 2. Languages: the how-we-verify page, property status names, then staff screens. A switcher per visitor waits: today the language follows APP_LOCALE for the whole site (for example fr-CI for French), because a per-visitor choice needs every page to read the visitor's cookie, which is safer to add after the test run.
 3. Done on `feat/map`, waiting for the test run: default share image and an OpenStreetMap area map.
-4. Invoices and receipts as PDFs in finance.
+4. Done on `feat/documents`, waiting for the test run: invoices and receipts as PDFs in finance.
 5. Scheduled, off-site, encrypted backups.
 6. Cloudflare Turnstile on public forms (needs keys).
 
