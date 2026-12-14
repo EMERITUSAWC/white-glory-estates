@@ -7,8 +7,8 @@ import { requirePermission, type Actor } from "@/lib/rbac/access";
 import { hashAddress, takeRateLimit } from "@/lib/rate-limit";
 import { normalisePhone } from "@/lib/submission/service";
 import { isClosedDeal, isPubliclyVisible, type PropertyStatus } from "@/lib/property/lifecycle";
-import {
 import { formatDate } from "@/lib/locale";
+import {
   CONTACT_METHODS,
   ENQUIRY_CONSENT_VERSION,
   ENQUIRY_FLOW,
