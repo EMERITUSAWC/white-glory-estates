@@ -32,6 +32,8 @@ export function PropertyForm({
 
   return (
     <form action={run} key={k} className="space-y-8" noValidate>
+      {/* The version the page was opened with. Taken from the page, not the last answer, so a successful save moves it on. */}
+      {initial.version ? <input type="hidden" name="version" value={initial.version} readOnly /> : null}
       {state?.error ? <p role="alert" className="rounded-md border border-danger/40 bg-white px-4 py-3 text-sm text-danger">{state.error}</p> : null}
       {state?.ok ? <p role="status" className="rounded-md border border-forest-700/30 bg-forest-100 px-4 py-3 text-sm">{state.ok}</p> : null}
 

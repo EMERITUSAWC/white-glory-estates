@@ -78,7 +78,7 @@ export async function updatePropertyAction(id: string, _: FormState, f: FormData
   const a = await actor();
   try {
     const { agentUserId, ...rest } = readProperty(f);
-    await updateProperty(db, a, id, rest);
+    await updateProperty(db, a, id, rest, { expectedVersion: text(f, "version") || undefined });
     if (f.has("agentUserId")) await assignAgent(db, a, id, agentUserId);
   } catch (e) {
     return fail(e, raw(f));
