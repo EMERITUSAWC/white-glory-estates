@@ -6,6 +6,7 @@ import { ACCOUNT_CONSENT_TEXT } from "@/lib/customer/constants";
 import { btn, btnQuiet, field, label } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
 import { changePasswordAction, closeAccountAction, confirmEmailAction, resendConfirmationAction, signInAction, signUpAction, updateProfileAction, type AccState } from "./actions";
+import { TurnstileBox } from "@/components/site/TurnstileBox";
 
 const msg = (s: AccState) =>
   s?.error ? <p role="alert" className="rounded-md border border-danger/40 bg-white px-4 py-3 text-sm text-danger">{s.error}</p> : s?.ok ? <p role="status" className="rounded-md border border-forest-700/30 bg-forest-100 px-4 py-3 text-sm">{s.ok}</p> : null;
@@ -26,7 +27,7 @@ export function SignInForm({ next, canReset = false }: { next: string; canReset?
   );
 }
 
-export function SignUpForm({ next }: { next: string }) {
+export function SignUpForm({ next, turnstileSiteKey }: { next: string; turnstileSiteKey?: string | null }) {
   const t = useT();
   const [state, run, pending] = useActionState(signUpAction, undefined);
   const v = state?.values ?? {};
@@ -49,6 +50,7 @@ export function SignUpForm({ next }: { next: string }) {
         <input type="checkbox" name="consent" value="yes" defaultChecked={v.consent === "yes"} className="mt-1 h-5 w-5" />
         <span>{ACCOUNT_CONSENT_TEXT}</span>
       </label>
+      <TurnstileBox siteKey={turnstileSiteKey} action="sign_up" resetKey={state} />
       <button disabled={pending} className={`${btn} w-full py-3 text-base`}>{pending ? t("acc.creating") : t("acc.createMine")}</button>
       <p className="text-sm text-charcoal-soft">{t("acc.haveOne")} <Link className="underline underline-offset-4" href={`/account/login${next ? `?next=${encodeURIComponent(next)}` : ""}`}>{t("acc.signIn")}</Link></p>
     </form>

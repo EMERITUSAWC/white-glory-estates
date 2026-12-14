@@ -6,6 +6,7 @@ import { SubmissionError, submitProperty, trackSubmission, type SubmissionInput 
 import { channelLive } from "@/lib/notify/providers";
 import { defaultCurrency } from "@/lib/locale";
 import { formatDate } from "@/lib/locale";
+import { checkHuman, TURNSTILE_FIELD } from "@/lib/security/turnstile";
 
 export type OwnerFormState =
   | { error?: string; values?: Record<string, string>; done?: { reference: string; accessCode: string; emailed: boolean } }
@@ -22,11 +23,13 @@ const TOO_QUICK = "Please take a moment to check your details, then send the for
 
 export async function submitOwnerForm(_: OwnerFormState, f: FormData): Promise<OwnerFormState> {
   const values: Record<string, string> = {};
-  for (const [k, v] of f.entries()) if (typeof v === "string" && !["website", "t"].includes(k)) values[k] = v.slice(0, 2100);
+  for (const [k, v] of f.entries()) if (typeof v === "string" && !["website", "t", TURNSTILE_FIELD].includes(k)) values[k] = v.slice(0, 2100);
 
   // Two quiet traps for scripts: a field people cannot see, and a form that was sent faster than a person could fill it.
   const started = Number(text(f, "t"));
   if (text(f, "website") !== "" || !Number.isFinite(started) || Date.now() - started < 4000) return { error: TOO_QUICK, values };
+  const human = await checkHuman(f, await ip(), "list_property");
+  if (human) return { error: human, values };
 
   const price = text(f, "expectedPrice").replace(/[,\s]/g, "");
   const input = {

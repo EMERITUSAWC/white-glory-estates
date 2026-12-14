@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { db } from "@/db/client";
+import { checkHuman } from "@/lib/security/turnstile";
 import { requestPasswordReset, resetPasswordWithToken, ResetError, type AccountKind } from "@/lib/auth/reset";
 
 export type ResetState = { error?: string; ok?: string; done?: boolean; email?: string } | undefined;
@@ -14,8 +15,11 @@ async function clientIp() {
 async function request(kind: AccountKind, f: FormData): Promise<ResetState> {
   const email = String(f.get("email") ?? "").trim().slice(0, 254);
   if (!email) return { error: "Enter the email you use to sign in.", email };
+  const ip = await clientIp();
+  const human = await checkHuman(f, ip, "password_reset");
+  if (human) return { error: human, email };
   try {
-    return { ok: await requestPasswordReset(db, { email, kind, ip: await clientIp() }) };
+    return { ok: await requestPasswordReset(db, { email, kind, ip }) };
   } catch (e) {
     console.error(e);
     return { error: "Something went wrong. Please try again in a few minutes.", email };

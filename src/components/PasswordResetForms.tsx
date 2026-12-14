@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { TurnstileBox } from "@/components/site/TurnstileBox";
 import { btn, field, label } from "@/components/ui";
 import type { ResetState } from "@/app/reset-actions";
 import { useT } from "@/lib/i18n/client";
@@ -15,7 +16,7 @@ const notice = (s: ResetState) =>
     <p role="status" className="rounded-md border border-forest-700/30 bg-forest-100 px-4 py-3 text-sm">{s.ok}</p>
   ) : null;
 
-export function RequestResetForm({ action, signInHref }: { action: Action; signInHref: string }) {
+export function RequestResetForm({ action, signInHref, turnstileSiteKey }: { action: Action; signInHref: string; turnstileSiteKey?: string | null }) {
   const t = useT();
   const [state, run, pending] = useActionState(action, undefined);
   if (state?.ok) {
@@ -31,6 +32,7 @@ export function RequestResetForm({ action, signInHref }: { action: Action; signI
     <form action={run} className="space-y-4" noValidate>
       {notice(state)}
       <label className={label}>{t("acc.email")}<input name="email" type="email" defaultValue={state?.email} autoComplete="username" className={field} required /></label>
+      <TurnstileBox siteKey={turnstileSiteKey} action="password_reset" resetKey={state} />
       <button disabled={pending} className={`${btn} w-full py-3 text-base`}>{pending ? t("acc.sending") : t("reset.sendLink")}</button>
       <p className="text-sm text-charcoal-soft"><Link className="underline underline-offset-4" href={signInHref}>{t("reset.backToSignIn")}</Link></p>
     </form>

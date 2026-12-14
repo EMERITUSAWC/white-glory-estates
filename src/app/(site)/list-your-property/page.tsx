@@ -2,6 +2,7 @@ import Link from "next/link";
 import { OwnerForm } from "./OwnerForm";
 import { enabledCurrencies } from "@/lib/locale";
 import { t } from "@/lib/i18n";
+import { turnstileSiteKey } from "@/lib/security/turnstile";
 import { ownerFormLabels } from "./labels";
 
 export function generateMetadata() {
@@ -20,7 +21,7 @@ export default function ListYourProperty() {
         {t("owner.howCheck")} <Link className="underline underline-offset-4" href="/how-we-verify">{t("owner.readHow")}</Link>.{" "}
         {t("owner.already")} <Link className="underline underline-offset-4" href="/list-your-property/track">{t("owner.trackHere")}</Link>.
       </p>
-      <div className="mt-10"><OwnerForm currencies={enabledCurrencies()} labels={ownerFormLabels()} /></div>
+      <div className="mt-10"><OwnerForm currencies={enabledCurrencies()} labels={ownerFormLabels()} turnstileSiteKey={turnstileSiteKey()} /></div>
     </div>
   );
 }

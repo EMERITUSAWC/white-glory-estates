@@ -25,7 +25,7 @@ Updated 14 December 2026, evening. Work coded today sits on branches and has not
 | 8 | Customer accounts | Needs improvement | Password reset and email confirmation coded, not yet tested |
 | 9 | Finance and analytics | Needs improvement | PDF invoices and numbered receipts coded, not yet tested; no VAT (needs an accountant's answer) or recurring rent |
 | 10 | Website and legal pages | Needs improvement | No page is live; privacy and terms need a Ghanaian lawyer |
-| 11 | Security hardening | Needs improvement | No Turnstile; `npm audit` never run |
+| 11 | Security hardening | Needs improvement | Turnstile coded on four public forms, off until keys exist, not yet tested; `npm audit` never run |
 | 12 | Staff admin (Team) | Excellent | Tested with 27 browser checks |
 | 13 | Backups | Needs improvement | Encrypted off-site copy and nightly schedule coded, not yet tested; needs a bucket, a key and GitHub Actions working |
 | 14 | Email, SMS and WhatsApp | Needs improvement | Outbox and four providers coded, off until keys exist; database rules checked on real PostgreSQL; full tests not yet run |
@@ -44,8 +44,8 @@ Score: 4 Excellent, 20 Needs improvement, 0 Incomplete, 0 Critical = 1,900 of 2,
 
 ## Branches waiting for the test run
 
-Each branch builds on the one before, so `feat/i18n-more` holds all of today's work:
-`feat/locale`, `feat/notifications`, `feat/currencies`, `feat/edit-guard`, `feat/email-check`, `feat/ci`, `feat/i18n`, `feat/map`, `feat/documents`, `feat/backups`, `feat/i18n-more`.
+Each branch builds on the one before, so `feat/turnstile` holds all of today's work:
+`feat/locale`, `feat/notifications`, `feat/currencies`, `feat/edit-guard`, `feat/email-check`, `feat/ci`, `feat/i18n`, `feat/map`, `feat/documents`, `feat/backups`, `feat/i18n-more`, `feat/turnstile`.
 Once the packages are installed: run `npm ci`, the test database, `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` and `npx drizzle-kit generate` (must find nothing new), fix what fails, then merge into `develop`.
 
 ## Design system decision
@@ -59,7 +59,7 @@ White Glory keeps its own brand (forest green, ivory, champagne gold, Cormorant 
 3. Done on `feat/map`, waiting for the test run: default share image and an OpenStreetMap area map.
 4. Done on `feat/documents`, waiting for the test run: invoices and receipts as PDFs in finance.
 5. Done on `feat/backups`, waiting for the test run: nightly, encrypted, off-site backups.
-6. Cloudflare Turnstile on public forms (needs keys).
+6. Done on `feat/turnstile`, waiting for the test run and keys: Cloudflare Turnstile on public forms.
 
 ## Waiting on the owner
 
@@ -67,5 +67,6 @@ White Glory keeps its own brand (forest green, ivory, champagne gold, Cormorant 
 - Whether to make the GitHub repository private. It is public, so the code and render.yaml (which holds the owner's email) are visible to anyone.
 - Yes before anything is merged into main, because that redeploys staging.
 - For off-site backups: a storage bucket in his name (Cloudflare R2 has a free tier), a backup key kept in his password manager, and GitHub Actions working again.
+- Cloudflare Turnstile keys for the site's domain (free), to switch on the bot check.
 - An accountant's answer on whether the agency must register for VAT and issue GRA E-VAT invoices.
 - Before staging holds real data: a paid Render database, Cloudflare R2, an email sender, the WhatsApp business number, a lawyer's review of the legal pages, Data Protection Commission registration and Real Estate Agency Council licensing.

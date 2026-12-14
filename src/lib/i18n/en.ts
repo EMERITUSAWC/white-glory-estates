@@ -362,6 +362,8 @@ export const en = {
   "hwv.privateText": "Title deeds, IDs and plans are never shown on this website. Only staff whose job needs them can open them, and every time one is opened it is recorded with the person’s name.",
   "hwv.list": "List your property",
   "hwv.browse": "Browse properties",
+  "human.notChecked": "Please complete the check above the Send button, then send the form again.",
+  "human.unavailable": "We could not run the security check just now. Please wait a moment and send the form again.",
 } as const;
 
 export type MessageKey = keyof typeof en;

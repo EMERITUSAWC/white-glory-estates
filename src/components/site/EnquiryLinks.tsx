@@ -2,6 +2,7 @@ import { siteSettings, whatsappLink, mailLink } from "@/lib/site";
 import { EnquiryForm } from "@/app/(site)/properties/[slug]/EnquiryForm";
 import { t } from "@/lib/i18n";
 import { enquiryFormLabels } from "@/app/(site)/properties/[slug]/labels";
+import { turnstileSiteKey } from "@/lib/security/turnstile";
 
 /** Contact buttons for one property. Shown only for contact details that have been configured. */
 export function EnquiryLinks({ title, reference, url, closed, prefill }: { title: string; reference: string; url: string; closed: boolean; prefill?: { name: string; phone: string; email: string } }) {
@@ -10,7 +11,7 @@ export function EnquiryLinks({ title, reference, url, closed, prefill }: { title
   const labels = enquiryFormLabels();
   return (
     <div className="flex flex-col gap-4">
-      <EnquiryForm propertyReference={reference} closed={closed} prefill={prefill} labels={labels} />
+      <EnquiryForm propertyReference={reference} closed={closed} prefill={prefill} labels={labels} turnstileSiteKey={turnstileSiteKey()} />
       {(site.whatsapp || site.email) && <p className="text-center text-sm text-charcoal-soft">{t("contact.direct")}</p>}
       {site.whatsapp && (
         <a href={whatsappLink(site.whatsapp, text)} rel="noopener" className="rounded-md bg-forest-800 px-5 py-3 text-center text-base font-medium text-ivory hover:bg-forest-700">

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { RequestResetForm } from "@/components/PasswordResetForms";
+import { turnstileSiteKey } from "@/lib/security/turnstile";
 import { channelLive } from "@/lib/notify/providers";
 import { requestCustomerReset } from "@/app/reset-actions";
 import { t } from "@/lib/i18n";
@@ -13,7 +14,7 @@ export default function Forgot() {
     <div className="mx-auto max-w-md px-5 py-12">
       <h1 className="text-4xl">{t("reset.forgotTitle")}</h1>
       <p className="mt-2 text-charcoal-soft">{t("reset.forgotLead")}</p>
-      <div className="mt-6"><RequestResetForm action={requestCustomerReset} signInHref="/account/login" /></div>
+      <div className="mt-6"><RequestResetForm action={requestCustomerReset} turnstileSiteKey={turnstileSiteKey()} signInHref="/account/login" /></div>
     </div>
   );
 }

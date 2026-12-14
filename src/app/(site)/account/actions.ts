@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies, headers } from "next/headers";
+import { checkHuman } from "@/lib/security/turnstile";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -44,6 +45,8 @@ export async function signUpAction(_: AccState, f: FormData): Promise<AccState> 
   const password = String(f.get("password") ?? "");
   if (password !== String(f.get("password2") ?? "")) return { error: "The two passwords are not the same.", values };
   const m = await meta();
+  const human = await checkHuman(f, m.ip, "sign_up");
+  if (human) return { error: human, values };
   try {
     const { userId } = await registerCustomer(db, { name: values.name, email: values.email, phone: values.phone, password, consent: f.get("consent") === "yes" ? true : (false as unknown as true) }, { ip: m.ip });
     const s = await createSession(db, userId, m);

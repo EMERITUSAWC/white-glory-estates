@@ -6,6 +6,7 @@ import { db } from "@/db/client";
 import { properties } from "@/db/schema";
 import { currentCustomerId } from "@/lib/auth/cookies";
 import { EnquiryError, submitEnquiry } from "@/lib/enquiry/service";
+import { checkHuman, TURNSTILE_FIELD } from "@/lib/security/turnstile";
 
 export type EnquiryFormState = { error?: string; values?: Record<string, string>; done?: { reference: string } } | undefined;
 
@@ -19,10 +20,12 @@ async function ip() {
 
 export async function sendEnquiry(_: EnquiryFormState, f: FormData): Promise<EnquiryFormState> {
   const values: Record<string, string> = {};
-  for (const [k, v] of f.entries()) if (typeof v === "string" && !["website", "t"].includes(k)) values[k] = v.slice(0, 2100);
+  for (const [k, v] of f.entries()) if (typeof v === "string" && !["website", "t", TURNSTILE_FIELD].includes(k)) values[k] = v.slice(0, 2100);
 
   const started = Number(text(f, "t"));
   if (text(f, "website") !== "" || !Number.isFinite(started) || Date.now() - started < 4000) return { error: TOO_QUICK, values };
+  const human = await checkHuman(f, await ip(), "enquiry");
+  if (human) return { error: human, values };
 
   try {
     // The page only knows the public reference, so the property is found from it. The service then checks it is publicly visible.

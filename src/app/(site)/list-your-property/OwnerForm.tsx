@@ -11,10 +11,11 @@ import { useT } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n";
 import { btn, field, label } from "@/components/ui";
 import { submitOwnerForm } from "./actions";
+import { TurnstileBox } from "@/components/site/TurnstileBox";
 
 const pretty = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " ");
 
-export function OwnerForm({ currencies, labels: L }: { currencies: string[]; labels: OwnerFormLabels }) {
+export function OwnerForm({ currencies, labels: L, turnstileSiteKey }: { currencies: string[]; labels: OwnerFormLabels; turnstileSiteKey?: string | null }) {
   const [state, run, pending] = useActionState(submitOwnerForm, undefined);
   const tr = useT();
   const v = state?.values ?? {};
@@ -134,6 +135,7 @@ export function OwnerForm({ currencies, labels: L }: { currencies: string[]; lab
       </fieldset>
 
       <p className="text-sm text-charcoal-soft">{L.noDocs}</p>
+      <TurnstileBox siteKey={turnstileSiteKey} action="list_property" resetKey={state} />
       <button disabled={pending} className={btn}>{pending ? L.sending : L.send}</button>
     </form>
   );

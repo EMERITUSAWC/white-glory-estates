@@ -367,4 +367,6 @@ export const fr: Record<MessageKey, string> = {
   "hwv.privateText": "Les titres de propriété, pièces d'identité et plans ne sont jamais affichés sur ce site. Seul le personnel qui en a besoin pour son travail peut les ouvrir, et chaque ouverture est enregistrée avec le nom de la personne.",
   "hwv.list": "Proposer votre bien",
   "hwv.browse": "Voir les biens",
+  "human.notChecked": "Veuillez faire la vérification au-dessus du bouton Envoyer, puis renvoyer le formulaire.",
+  "human.unavailable": "La vérification de sécurité n'a pas pu se faire pour le moment. Patientez un instant puis renvoyez le formulaire.",
 };

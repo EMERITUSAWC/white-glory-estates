@@ -5,8 +5,9 @@ import { CONTACT_METHODS, ENQUIRY_CONSENT_TEXT } from "@/lib/enquiry/constants";
 import type { EnquiryFormLabels } from "./labels";
 import { btn, field, label } from "@/components/ui";
 import { sendEnquiry } from "./actions";
+import { TurnstileBox } from "@/components/site/TurnstileBox";
 
-export function EnquiryForm({ propertyReference, closed, prefill, labels: L }: { propertyReference: string; closed: boolean; prefill?: { name: string; phone: string; email: string }; labels: EnquiryFormLabels }) {
+export function EnquiryForm({ propertyReference, closed, prefill, labels: L, turnstileSiteKey }: { propertyReference: string; closed: boolean; prefill?: { name: string; phone: string; email: string }; labels: EnquiryFormLabels; turnstileSiteKey?: string | null }) {
   const [state, run, pending] = useActionState(sendEnquiry, undefined);
   const v: Record<string, string> = state?.values ?? prefill ?? {};
   const k = state?.values ? JSON.stringify(state.values).length : 0;
@@ -46,6 +47,7 @@ export function EnquiryForm({ propertyReference, closed, prefill, labels: L }: {
         <input type="checkbox" name="consent" value="yes" defaultChecked={v.consent === "yes"} className="mt-1 h-5 w-5" />
         <span>{ENQUIRY_CONSENT_TEXT}</span>
       </label>
+      <TurnstileBox siteKey={turnstileSiteKey} action="enquiry" resetKey={state} />
       <button disabled={pending} className={`${btn} w-full py-3 text-base`}>{pending ? L.sending : closed ? L.similar : L.send}</button>
     </form>
   );
