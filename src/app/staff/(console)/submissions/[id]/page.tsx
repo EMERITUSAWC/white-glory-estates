@@ -6,6 +6,7 @@ import { employees, properties } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { requireStaff } from "@/lib/auth/staff";
 import { getSubmission } from "@/lib/submission/service";
+import { possibleDuplicates } from "@/lib/submission/duplicates";
 import { RELATIONSHIP_LABELS, SUBMISSION_FLOW, SUBMISSION_STATUS_LABELS } from "@/lib/submission/constants";
 import { PROPERTY_TYPES, formatPrice } from "@/lib/property/constants";
 import { SubmissionActions } from "./SubmissionActions";
@@ -24,6 +25,7 @@ export default async function SubmissionPage({ params }: { params: Promise<{ id:
   const actorIds = [...new Set(s.events.map((e) => e.actorUserId).filter((x): x is string => !!x))];
   const names = new Map((actorIds.length ? await db.select({ id: employees.userId, name: employees.fullName }).from(employees).where(inArray(employees.userId, actorIds)) : []).map((r) => [r.id, r.name]));
   const [prop] = s.convertedPropertyId ? await db.select({ id: properties.id, reference: properties.reference, title: properties.title }).from(properties).where(eq(properties.id, s.convertedPropertyId)) : [];
+  const dupes = await possibleDuplicates(db, me, s.id);
   const moves = SUBMISSION_FLOW[s.status].filter((m) => me.perms.has(m === "accepted" || m === "declined" ? "submission.approve" : "submission.review"));
   const typeLabel = PROPERTY_TYPES[s.category].find((t) => t.value === s.propertyType)?.label ?? s.propertyType;
   const rows: [string, string][] = [
@@ -58,6 +60,26 @@ export default async function SubmissionPage({ params }: { params: Promise<{ id:
           <section className="mt-6"><h2 className="text-2xl">In the owner&rsquo;s words</h2><p className="mt-2 max-w-prose whitespace-pre-line">{s.description}</p></section>
         ) : null}
         {s.status === "declined" && s.declineReason ? <p className="mt-6 rounded-md border border-line bg-ivory px-4 py-3 text-sm"><span className="font-medium">Reason for declining:</span> {s.declineReason}</p> : null}
+
+        {dupes.length ? (
+          <section className="mt-8 rounded-lg border border-gold/60 bg-ivory px-5 py-4" aria-labelledby="dup-h">
+            <h2 id="dup-h" className="text-2xl">Possible duplicates</h2>
+            <p className="mt-1 text-sm text-charcoal-soft">These may be the same property or owner. Check before accepting; nothing has been merged or refused.</p>
+            <ul className="mt-3 space-y-2 text-sm">
+              {dupes.map((d) => {
+                const canOpen = d.kind === "submission" || me.perms.has("property.view");
+                const href = d.kind === "submission" ? `/staff/submissions/${d.id}` : `/staff/properties/${d.id}`;
+                return (
+                  <li key={`${d.kind}:${d.id}`}>
+                    {canOpen ? <Link className="font-mono underline underline-offset-4" href={href}>{d.reference}</Link> : <span className="font-mono">{d.reference}</span>}
+                    <span className="text-charcoal-soft"> · {d.kind === "submission" ? "Submission" : "Listing"}{d.label ? `, ${d.label}` : ""}</span>
+                    <span className="block text-charcoal-soft">{d.reasons.join("; ")}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
 
         <section className="mt-10" aria-labelledby="hist-h">
           <h2 id="hist-h" className="text-2xl">History</h2>
