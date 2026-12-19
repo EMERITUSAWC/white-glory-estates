@@ -81,6 +81,7 @@ const rgb = (c: Rgb) => c.map((x) => n(x / 255)).join(" ");
 export class PdfDocument {
   private pages: string[][] = [];
   private current: string[] = [];
+  private images: { name: string; jpeg: Uint8Array; width: number; height: number }[] = [];
   private info: { title: string; author: string };
 
   constructor(info: { title: string; author: string }) {
@@ -122,6 +123,22 @@ export class PdfDocument {
     this.current.push(`${rgb(fill)} rg ${n(x)} ${n(A4.height - y - h)} ${n(w)} ${n(h)} re f`);
   }
 
+  /**
+   * Draws a JPEG picture (baseline or progressive, RGB) in the box given. The JPEG is stored as it is (DCTDecode),
+   * so convert other formats to JPEG before calling this. The picture is scaled to cover the box and clipped to it.
+   */
+  image(jpeg: Uint8Array, size: { width: number; height: number }, x: number, y: number, w: number, h: number): void {
+    const name = `Im${this.images.length + 1}`;
+    this.images.push({ name, jpeg, width: size.width, height: size.height });
+    const scale = Math.max(w / size.width, h / size.height);
+    const dw = size.width * scale;
+    const dh = size.height * scale;
+    const dx = x - (dw - w) / 2;
+    const dyTop = y - (dh - h) / 2;
+    const clip = `${n(x)} ${n(A4.height - y - h)} ${n(w)} ${n(h)} re W n`;
+    this.current.push(`q ${clip} ${n(dw)} 0 0 ${n(dh)} ${n(dx)} ${n(A4.height - dyTop - dh)} cm /${name} Do Q`);
+  }
+
   /** The finished file. Content is left uncompressed: these documents are small, and plain text keeps them easy to check. */
   toBytes(): Uint8Array {
     const objects: string[] = [];
@@ -130,11 +147,16 @@ export class PdfDocument {
     const pagesObj = add("");
     const f1 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
     const f2 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+    const imageRefs = this.images.map((im) => {
+      const bin = Array.from(im.jpeg, (b) => String.fromCharCode(b)).join("");
+      return `/${im.name} ${add(`<< /Type /XObject /Subtype /Image /Width ${im.width} /Height ${im.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.jpeg.length} >>\nstream\n${bin}\nendstream`)} 0 R`;
+    });
+    const xobjects = imageRefs.length ? ` /XObject << ${imageRefs.join(" ")} >>` : "";
     const kids: number[] = [];
     for (const ops of this.pages) {
       const stream = ops.join("\n");
       const content = add(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
-      kids.push(add(`<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${n(A4.width)} ${n(A4.height)}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${content} 0 R >>`));
+      kids.push(add(`<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${n(A4.width)} ${n(A4.height)}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >>${xobjects} >> /Contents ${content} 0 R >>`));
     }
     objects[catalog - 1] = `<< /Type /Catalog /Pages ${pagesObj} 0 R >>`;
     objects[pagesObj - 1] = `<< /Type /Pages /Kids [${kids.map((k) => `${k} 0 R`).join(" ")}] /Count ${kids.length} >>`;
@@ -150,7 +172,7 @@ export class PdfDocument {
     out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
     for (const o of offsets) out += `${String(o).padStart(10, "0")} 00000 n \n`;
     out += `trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R /Info ${infoObj} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
-    // Every character above is one byte (text was turned into escaped WinAnsi), so string length equals byte length.
+    // Every character above is one byte (text was turned into escaped WinAnsi, pictures into one character per byte), so string length equals byte length.
     return Uint8Array.from(out, (c) => c.charCodeAt(0));
   }
 }
