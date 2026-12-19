@@ -17,7 +17,8 @@
     "backup:decrypt": "tsx scripts/backup-decrypt.ts",
     "restore-check": "tsx scripts/restore-check.ts",
     "reset-2fa": "tsx scripts/reset-2fa.ts",
-    "notify:send": "tsx scripts/send-notifications.ts"
+    "notify:send": "tsx scripts/send-notifications.ts",
+    "alerts:send": "tsx scripts/send-search-alerts.ts"
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^5.3.1",

@@ -42,8 +42,9 @@ Updated 19 December 2026. The whole stack passed the full test run (424 tests, t
 | 25 | Tenancies, renewals and rent | Excellent | Who rents what until when, renewals, early ends, ending-soon list, rent received and a rent-due list; tested |
 | 26 | Property flyer | Excellent | One-page PDF per live listing (photo, price, facts, how to book) for WhatsApp and print; never shows the street address; tested |
 | 27 | Owner listing report | Excellent | One-page PDF for owners: days on the market, enquiries per week and by source, viewings; names nobody; tested |
+| 28 | Saved-search email alerts | Excellent | Customers save a search and get one email a day with new matches; one-click stop; tested with test senders, live once email keys exist |
 
-Score: 15 Excellent, 12 Needs improvement, 0 Incomplete, 0 Critical = 2,400 of 2,700, about **89% coded**. On 14 December it was about 64%.
+Score: 16 Excellent, 12 Needs improvement, 0 Incomplete, 0 Critical = 2,500 of 2,800, about **89% coded**. On 14 December it was about 64%.
 
 ## Test run, 19 December 2026
 

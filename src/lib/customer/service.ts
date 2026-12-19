@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "@/db/client";
-import { appointments, customers, enquiries, properties, savedProperties, sessions, users } from "@/db/schema";
+import { appointments, customers, enquiries, properties, savedProperties, savedSearches, sessions, users } from "@/db/schema";
 import { writeAudit } from "@/lib/audit";
 import { hashPassword, passwordProblem, verifyPassword } from "@/lib/auth/password";
 import { revokeAllSessions } from "@/lib/auth/session";
@@ -186,6 +186,7 @@ export async function closeAccount(db: Db, userId: string, password: string) {
   if (!u || u.status !== "active" || !(await verifyPassword(u.passwordHash, password))) throw new CustomerError("Your password is not correct.");
   await db.transaction(async (tx) => {
     await tx.delete(savedProperties).where(eq(savedProperties.userId, userId));
+    await tx.update(savedSearches).set({ stoppedAt: new Date() }).where(and(eq(savedSearches.userId, userId), isNull(savedSearches.stoppedAt)));
     await tx.update(customers).set({ fullName: "Closed account", phone: null, closedAt: new Date() }).where(eq(customers.userId, userId));
     await tx
       .update(users)

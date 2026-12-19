@@ -1,5 +1,5 @@
 /**
- * Starts the outbox sender inside the web server when OUTBOX_INTERVAL_SECONDS is set (for example 60).
+ * Starts the outbox sender (and the hourly saved-search check) inside the web server when OUTBOX_INTERVAL_SECONDS is set (for example 60).
  * Good for a single-server site with no scheduler. With several servers, use `npm run notify:send` on a schedule instead
  * (sending is safe either way: each message is claimed by one sender only).
  */
@@ -31,4 +31,21 @@ export async function register() {
     }
   }, seconds * 1000);
   timer.unref?.();
+
+  // Saved-search emails: looked at once an hour; each search is emailed at most about once a day (see ALERT_EVERY_HOURS).
+  const { processSearchAlerts } = await import("@/lib/customer/alerts");
+  const { getStorage } = await import("@/lib/storage");
+  let alertsBusy = false;
+  const alertsTimer = setInterval(async () => {
+    if (alertsBusy) return;
+    alertsBusy = true;
+    try {
+      await processSearchAlerts(db, getStorage());
+    } catch (e) {
+      console.error("[alerts] saved-search run failed", e);
+    } finally {
+      alertsBusy = false;
+    }
+  }, 3600_000);
+  alertsTimer.unref?.();
 }
