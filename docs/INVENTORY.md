@@ -30,7 +30,7 @@ Updated 19 December 2026. The whole stack passed the full test run (424 tests, t
 | 13 | Backups | Needs improvement | Encryption and off-site upload tested against a test bucket; needs a real bucket, a key and GitHub Actions |
 | 14 | Email, SMS and WhatsApp | Needs improvement | Outbox tested, including a timing fix; off until provider keys exist |
 | 15 | Self-service password reset | Excellent | Tested for customers and staff |
-| 16 | Languages (i18n) | Needs improvement | Every public page in English and French (362 phrases), including property types, statuses, rent periods, check results and the how-we-verify page; staff screens and the editable About, Contact and legal pages stay English; French needs a native check |
+| 16 | Languages (i18n) | Needs improvement | Every public page in English and French; staff navigation, sign-in and dashboard too. The other staff screens and the editable About, Contact and legal pages stay English; French needs a native check |
 | 17 | Currencies | Excellent | 8 currencies, chosen by APP_CURRENCIES; tested |
 | 18 | Time zones | Excellent | One setting for the agency's zone; tested |
 | 19 | Swappable SMS and payment providers | Needs improvement | SMS and WhatsApp swappable; no online payments (not needed yet for an agency) |
@@ -56,7 +56,7 @@ White Glory keeps its own brand (forest green, ivory, champagne gold, Cormorant 
 ## Upgrade roadmap (in order)
 
 1. Run every test on today's branches and fix what fails, then merge into `develop`.
-2. Languages: staff screens next (the how-we-verify page and status names are done on `feat/i18n-more`). A switcher per visitor waits: today the language follows APP_LOCALE for the whole site (for example fr-CI for French), because a per-visitor choice needs every page to read the visitor's cookie, which is safer to add after the test run.
+2. Languages: the remaining staff screens (properties, enquiries, finance and team), when a French-speaking office is near. Navigation, sign-in and dashboard are done. A switcher per visitor waits: today the language follows APP_LOCALE for the whole site (for example fr-CI for French), because a per-visitor choice needs every page to read the visitor's cookie, which is safer to add after the test run.
 3. Done on `feat/map`, waiting for the test run: default share image and an OpenStreetMap area map.
 4. Done on `feat/documents`, waiting for the test run: invoices and receipts as PDFs in finance.
 5. Done on `feat/backups`, waiting for the test run: nightly, encrypted, off-site backups.
