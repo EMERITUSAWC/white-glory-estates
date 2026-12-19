@@ -176,6 +176,13 @@
       "when": 1796679873768,
       "tag": "0024_tenancies",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797698425270,
+      "tag": "0025_tenancy_payments",
+      "breakpoints": true
     }
   ]
 }

@@ -4,7 +4,8 @@ import { useActionState } from "react";
 import { btn, btnQuiet, field, label } from "@/components/ui";
 import { RENT_PERIODS } from "@/lib/property/constants";
 import { currencyOptionLabel } from "@/lib/locale";
-import { createTenancyAction, endTenancyAction, renewTenancyAction, type TenancyState } from "./actions";
+import { createTenancyAction, endTenancyAction, recordRentAction, renewTenancyAction, voidRentAction, type TenancyState } from "./actions";
+import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS } from "@/lib/finance/constants";
 
 const msg = (s: TenancyState) =>
   s?.error ? <p role="alert" className="rounded-md border border-danger/40 bg-white px-4 py-3 text-sm text-danger">{s.error}</p> : s?.ok ? <p role="status" className="rounded-md border border-forest-700/30 bg-forest-100 px-4 py-3 text-sm">{s.ok}</p> : null;
@@ -67,6 +68,35 @@ export function EndForm({ id, today }: { id: string; today: string }) {
       <label className="text-xs">Ended on<input name="endedOn" type="date" defaultValue={v.endedOn || today} className={`${field} mt-1`} required /></label>
       <label className="text-xs">Why<input name="reason" defaultValue={v.reason} maxLength={300} placeholder="Tenant moved out" className={`${field} mt-1 w-56`} required /></label>
       <button disabled={pending} className={btnQuiet}>{pending ? "Saving" : "End tenancy"}</button>
+    </form>
+  );
+}
+
+export function RentForm({ id, today, monthlyHint }: { id: string; today: string; monthlyHint: string }) {
+  const [state, run, pending] = useActionState(recordRentAction.bind(null, id, today), undefined);
+  const v = state?.error ? (state.values ?? {}) : {};
+  if (state?.ok) return msg(state);
+  return (
+    <form action={run} className="flex flex-wrap items-end gap-2" noValidate>
+      {msg(state)}
+      <label className="text-xs">Rent received<input name="amount" defaultValue={v.amount || monthlyHint} inputMode="decimal" className={`${field} mt-1 w-32`} required /></label>
+      <label className="text-xs">Months it pays for<input name="months" defaultValue={v.months || "1"} inputMode="numeric" className={`${field} mt-1 w-20`} required /></label>
+      <label className="text-xs">Received on<input name="receivedOn" type="date" defaultValue={v.receivedOn || today} max={today} className={`${field} mt-1`} required /></label>
+      <label className="text-xs">Paid by<select name="method" defaultValue={v.method || "mobile_money"} className={`${field} mt-1`}>{PAYMENT_METHODS.map((m) => <option key={m} value={m}>{PAYMENT_METHOD_LABELS[m]}</option>)}</select></label>
+      <label className="text-xs">Reference<input name="reference" defaultValue={v.reference} maxLength={80} className={`${field} mt-1 w-36`} /></label>
+      <button disabled={pending} className={btnQuiet}>{pending ? "Saving" : "Record rent"}</button>
+    </form>
+  );
+}
+
+export function VoidRentForm({ paymentId }: { paymentId: string }) {
+  const [state, run, pending] = useActionState(voidRentAction.bind(null, paymentId), undefined);
+  if (state?.ok) return msg(state);
+  return (
+    <form action={run} className="inline-flex flex-wrap items-end gap-2" noValidate>
+      {msg(state)}
+      <input name="reason" maxLength={300} placeholder="Why void it" aria-label="Why void it" className={`${field} mt-0 w-44 py-1 text-xs`} required />
+      <button disabled={pending} className="text-xs underline underline-offset-4">{pending ? "Saving" : "Void"}</button>
     </form>
   );
 }

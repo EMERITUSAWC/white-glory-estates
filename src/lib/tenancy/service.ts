@@ -1,14 +1,14 @@
-import { and, asc, eq, gte, inArray, lte, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lte, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "@/db/client";
-import { properties, tenancies } from "@/db/schema";
+import { properties, tenancies, tenancyPayments } from "@/db/schema";
 import { writeAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/rbac/access";
 import { CURRENCIES } from "@/lib/locale";
 import { RENT_PERIODS } from "@/lib/property/constants";
-import { MAX_MINOR } from "@/lib/finance/constants";
+import { MAX_MINOR, PAYMENT_METHODS } from "@/lib/finance/constants";
 import { normalisePhone } from "@/lib/submission/service";
-import { ENDING_SOON_DAYS, type TenancyStatus } from "./constants";
+import { ENDING_SOON_DAYS, RENT_DUE_SOON_DAYS, type TenancyStatus } from "./constants";
 
 export class TenancyError extends Error {}
 export type Actor = { userId: string };
@@ -144,32 +144,65 @@ export function addDays(ymd: string, n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** Adds whole months to a date, keeping the day where the month has it (31 January plus one month is 28 or 29 February). */
+export function addMonths(ymd: string, n: number): string {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const first = new Date(Date.UTC(y, m - 1 + n, 1));
+  const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), Math.min(d, last))).toISOString().slice(0, 10);
+}
+
+/** The date rent is paid up to: the start, plus the months paid up front, plus every payment recorded since (voided ones left out). */
+export function paidUntil(startDate: string, advanceMonths: number, monthsPaidSince: number): string {
+  return addMonths(startDate, advanceMonths + monthsPaidSince);
+}
+
 export function daysBetween(fromYmd: string, toYmd: string): number {
   return Math.round((Date.parse(`${toYmd}T00:00:00Z`) - Date.parse(`${fromYmd}T00:00:00Z`)) / 86_400_000);
 }
 
-export type TenancyRow = typeof tenancies.$inferSelect & { propertyReference: string; propertyTitle: string; daysLeft: number; endingSoon: boolean };
+export type TenancyRow = typeof tenancies.$inferSelect & {
+  propertyReference: string;
+  propertyTitle: string;
+  daysLeft: number;
+  endingSoon: boolean;
+  /** The date rent is paid up to, and how many days from today that is (negative means behind). Null once it covers the whole tenancy. */
+  paidUntil: string;
+  rentDueInDays: number | null;
+  rentDueSoon: boolean;
+};
 
 /**
  * Tenancies for the staff page. "ending" means active and ending within ENDING_SOON_DAYS (or already past its end date
  * and not yet closed), soonest first, so nobody misses a renewal.
  */
-export async function listTenancies(db: Db, actor: Actor, opts: { filter?: "ending" | "active" | "closed" | "all"; today: string }): Promise<TenancyRow[]> {
+export async function listTenancies(db: Db, actor: Actor, opts: { filter?: "ending" | "rent-due" | "active" | "closed" | "all"; today: string }): Promise<TenancyRow[]> {
   await requirePermission(db, actor, "finance.view", "tenancy");
   const filter = opts.filter ?? "active";
   const statuses: TenancyStatus[] = filter === "closed" ? ["renewed", "ended"] : filter === "all" ? ["active", "renewed", "ended"] : ["active"];
   const horizon = addDays(opts.today, ENDING_SOON_DAYS);
   const rows = await db
-    .select({ t: tenancies, propertyReference: properties.reference, propertyTitle: properties.title })
+    .select({
+      t: tenancies,
+      propertyReference: properties.reference,
+      propertyTitle: properties.title,
+      monthsPaid: sql<string>`coalesce((select sum(${tenancyPayments.monthsCovered}) from ${tenancyPayments} where ${tenancyPayments.tenancyId} = ${tenancies.id} and ${tenancyPayments.voidedAt} is null), 0)`,
+    })
     .from(tenancies)
     .innerJoin(properties, eq(properties.id, tenancies.propertyId))
     .where(and(inArray(tenancies.status, statuses), ...(filter === "ending" ? [lte(tenancies.endDate, horizon)] : [])))
     .orderBy(asc(tenancies.endDate), asc(tenancies.reference))
     .limit(500);
-  return rows.map(({ t, propertyReference, propertyTitle }) => {
+  const out = rows.map(({ t, propertyReference, propertyTitle, monthsPaid }) => {
     const daysLeft = daysBetween(opts.today, t.endDate);
-    return { ...t, propertyReference, propertyTitle, daysLeft, endingSoon: t.status === "active" && daysLeft <= ENDING_SOON_DAYS };
+    const until = paidUntil(t.startDate, t.advanceMonths, Number(monthsPaid));
+    const rentDueInDays = t.status === "active" && until < t.endDate ? daysBetween(opts.today, until) : null;
+    return {
+      ...t, propertyReference, propertyTitle, daysLeft, endingSoon: t.status === "active" && daysLeft <= ENDING_SOON_DAYS,
+      paidUntil: until, rentDueInDays, rentDueSoon: rentDueInDays !== null && rentDueInDays <= RENT_DUE_SOON_DAYS,
+    };
   });
+  return filter === "rent-due" ? out.filter((r) => r.rentDueSoon).sort((a, b) => (a.rentDueInDays ?? 0) - (b.rentDueInDays ?? 0)) : out;
 }
 
 /** How many active tenancies end within ENDING_SOON_DAYS, for the finance page. */
@@ -189,4 +222,51 @@ export async function lettableProperties(db: Db) {
     .where(inArray(properties.status, ["rented", "leased"]))
     .orderBy(asc(properties.reference))
     .limit(500);
+}
+
+const rentPaymentInput = z.object({
+  amountMinor: z.number().int().positive("Enter the amount received.").max(MAX_MINOR, "That amount is too large."),
+  monthsCovered: z.number().int().min(1, "Say how many months this pays for.").max(60, "One payment can cover up to 60 months."),
+  receivedOn: isoDate,
+  method: z.enum(PAYMENT_METHODS),
+  reference: z.string().trim().max(80).default(""),
+});
+
+/** Records rent received for an active tenancy. The date must not be in the future, and the months may not run past the tenancy's end. */
+export async function recordRentPayment(db: Db, actor: Actor, tenancyId: string, raw: z.input<typeof rentPaymentInput>, today: string) {
+  await requirePermission(db, actor, "finance.manage", "tenancy");
+  const r = rentPaymentInput.safeParse(raw);
+  if (!r.success) throw new TenancyError(r.error.issues[0]?.message ?? "Some details are not valid.");
+  const d = r.data;
+  if (d.receivedOn > today) throw new TenancyError("The date received cannot be in the future.");
+  const row = await db.transaction(async (tx) => {
+    const [t] = await tx.select().from(tenancies).where(eq(tenancies.id, tenancyId)).for("update");
+    if (!t) throw new TenancyError("That tenancy was not found.");
+    if (t.status !== "active") throw new TenancyError("Rent can only be recorded on an active tenancy.");
+    const [paid] = await tx.select({ m: sql<string>`coalesce(sum(${tenancyPayments.monthsCovered}), 0)` }).from(tenancyPayments).where(and(eq(tenancyPayments.tenancyId, tenancyId), isNull(tenancyPayments.voidedAt)));
+    const newUntil = paidUntil(t.startDate, t.advanceMonths, Number(paid?.m ?? 0) + d.monthsCovered);
+    if (newUntil > addMonths(t.endDate, 1)) throw new TenancyError(`That would pay rent past the end of the tenancy (${t.endDate}). Renew the tenancy first, or record fewer months.`);
+    const [p] = await tx.insert(tenancyPayments).values({ ...d, tenancyId, recordedBy: actor.userId }).returning();
+    return p;
+  });
+  await writeAudit(db, { actorUserId: actor.userId, action: "tenancy.rent_received", entityType: "tenancy", entityId: tenancyId, after: { amountMinor: d.amountMinor, monthsCovered: d.monthsCovered, receivedOn: d.receivedOn } });
+  return row;
+}
+
+export async function voidRentPayment(db: Db, actor: Actor, paymentId: string, reason: string) {
+  await requirePermission(db, actor, "finance.manage", "tenancy");
+  if (reason.trim().length < 3) throw new TenancyError("Say why the payment is being voided.");
+  const [row] = await db
+    .update(tenancyPayments)
+    .set({ voidedAt: new Date(), voidedBy: actor.userId, voidReason: reason.trim().slice(0, 300) })
+    .where(and(eq(tenancyPayments.id, paymentId), isNull(tenancyPayments.voidedAt)))
+    .returning();
+  if (!row) throw new TenancyError("That payment was not found or is already voided.");
+  await writeAudit(db, { actorUserId: actor.userId, action: "tenancy.rent_voided", entityType: "tenancy", entityId: row.tenancyId, after: { paymentId, reason } });
+  return row;
+}
+
+export async function rentPayments(db: Db, actor: Actor, tenancyId: string) {
+  await requirePermission(db, actor, "finance.view", "tenancy");
+  return db.select().from(tenancyPayments).where(eq(tenancyPayments.tenancyId, tenancyId)).orderBy(desc(tenancyPayments.receivedOn), desc(tenancyPayments.createdAt));
 }

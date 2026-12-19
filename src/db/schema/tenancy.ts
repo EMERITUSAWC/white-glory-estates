@@ -2,7 +2,7 @@ import { bigint, check, date, index, integer, pgEnum, pgSequence, pgTable, text,
 import { sql } from "drizzle-orm";
 import { users } from "./identity";
 import { currency, properties, rentPeriod } from "./property";
-import { deals } from "./finance";
+import { deals, paymentMethod } from "./finance";
 import { TENANCY_STATUSES } from "@/lib/tenancy/constants";
 
 export const tenancyRefSeq = pgSequence("tenancy_ref_seq", { startWith: 1001, increment: 1 });
@@ -46,5 +46,33 @@ export const tenancies = pgTable(
     check("tenancies_advance_range", sql`${t.advanceMonths} BETWEEN 0 AND 60`),
     check("tenancies_name_len", sql`char_length(btrim(${t.tenantName})) BETWEEN 1 AND 100`),
     check("tenancies_end_recorded", sql`(${t.status} = 'active') = (${t.endedOn} IS NULL)`),
+  ],
+);
+
+/**
+ * Rent received for a tenancy, if the agency collects it for the landlord. Each payment says how many months it covers,
+ * so the page can show the month the rent is paid up to. Money records are never edited or deleted: a mistake is voided with a reason.
+ */
+export const tenancyPayments = pgTable(
+  "tenancy_payments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenancyId: uuid("tenancy_id").notNull().references(() => tenancies.id),
+    amountMinor: bigint("amount_minor", { mode: "number" }).notNull(),
+    monthsCovered: integer("months_covered").notNull(),
+    receivedOn: date("received_on").notNull(),
+    method: paymentMethod("method").notNull(),
+    reference: text("reference").notNull().default(""),
+    recordedBy: uuid("recorded_by").notNull().references(() => users.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    voidedAt: timestamp("voided_at", { withTimezone: true }),
+    voidedBy: uuid("voided_by").references(() => users.id),
+    voidReason: text("void_reason"),
+  },
+  (t) => [
+    index("tenancy_payments_tenancy_idx").on(t.tenancyId),
+    check("tenancy_payments_positive", sql`${t.amountMinor} > 0`),
+    check("tenancy_payments_months", sql`${t.monthsCovered} BETWEEN 1 AND 60`),
+    check("tenancy_payments_void_complete", sql`(${t.voidedAt} IS NULL AND ${t.voidedBy} IS NULL AND ${t.voidReason} IS NULL) OR (${t.voidedAt} IS NOT NULL AND ${t.voidedBy} IS NOT NULL AND coalesce(btrim(${t.voidReason}), '') <> '')`),
   ],
 );
