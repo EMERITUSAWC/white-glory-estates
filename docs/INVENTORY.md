@@ -43,13 +43,15 @@ Updated 19 December 2026. The whole stack passed the full test run (424 tests, t
 | 26 | Property flyer | Excellent | One-page PDF per live listing (photo, price, facts, how to book) for WhatsApp and print; never shows the street address; tested |
 | 27 | Owner listing report | Excellent | One-page PDF for owners: days on the market, enquiries per week and by source, viewings; names nobody; tested |
 | 28 | Saved-search email alerts | Excellent | Customers save a search and get one email a day with new matches; one-click stop; tested with test senders, live once email keys exist |
+| 29 | Duplicate check on owner submissions | Excellent | Staff see other submissions with the same owner phone, or the same kind of property in the same area, and live listings at a close price; hints only, nothing merged; tested |
 
-Score: 16 Excellent, 12 Needs improvement, 0 Incomplete, 0 Critical = 2,500 of 2,800, about **89% coded**. On 14 December it was about 64%.
+Score: 17 Excellent, 12 Needs improvement, 0 Incomplete, 0 Critical = 2,600 of 2,900, about **90% coded**. On 14 December it was about 64%.
 
 ## Test run, 19 December 2026
 
 All of the branches from 14 December plus `feat/tenancies` were merged into `develop` after: 424 tests passing on PostgreSQL 16, `tsc --noEmit` clean, lint with 0 errors, `next build` passing, `drizzle-kit generate` finding nothing new, and `npm audit --omit=dev` finding 0 vulnerabilities. The built site was started and its main pages answered, in English and in French (APP_LOCALE=fr-CI).
 Fixed during the run: the outbox now compares due times with the database clock (a message queued in the same millisecond could wait one round), the backup prefix refuses `.` and `..`, a type on the owner tracking page, and default values in the hand-written schema snapshots.
+Later the same day `feat/flyer`, `feat/owner-report`, `feat/search-alerts` and `feat/duplicates` were merged the same way; the latest full run is 439 tests passing.
 `main` (what staging runs) has not moved; merging into main waits for the owner's yes.
 
 ## Design system decision
