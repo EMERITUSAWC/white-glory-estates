@@ -39,7 +39,7 @@ Updated 19 December 2026. The whole stack passed the full test run (424 tests, t
 | 22 | Staging deploy | Needs improvement | Render free plan limits (sleep, 30-day database, uploads wiped on redeploy) |
 | 23 | Automatic tests on GitHub | Needs improvement | Workflow written; GitHub Actions blocked by the account billing lock |
 | 24 | Design system | Needs improvement | Own White Glory brand tokens, kept on purpose |
-| 25 | Tenancies and renewals | Excellent | Who rents what until when, renewals, early ends, ending-soon list; tested |
+| 25 | Tenancies, renewals and rent | Excellent | Who rents what until when, renewals, early ends, ending-soon list, rent received and a rent-due list; tested |
 | 26 | Property flyer | Excellent | One-page PDF per live listing (photo, price, facts, how to book) for WhatsApp and print; never shows the street address; tested |
 | 27 | Owner listing report | Excellent | One-page PDF for owners: days on the market, enquiries per week and by source, viewings; names nobody; tested |
 
