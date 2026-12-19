@@ -40,8 +40,9 @@ Updated 19 December 2026. The whole stack passed the full test run (424 tests, t
 | 23 | Automatic tests on GitHub | Needs improvement | Workflow written; GitHub Actions blocked by the account billing lock |
 | 24 | Design system | Needs improvement | Own White Glory brand tokens, kept on purpose |
 | 25 | Tenancies and renewals | Excellent | Who rents what until when, renewals, early ends, ending-soon list; tested |
+| 26 | Property flyer | Excellent | One-page PDF per live listing (photo, price, facts, how to book) for WhatsApp and print; never shows the street address; tested |
 
-Score: 13 Excellent, 12 Needs improvement, 0 Incomplete, 0 Critical = 2,200 of 2,500, about **88% coded**. On 14 December it was about 64%.
+Score: 14 Excellent, 12 Needs improvement, 0 Incomplete, 0 Critical = 2,300 of 2,600, about **88% coded**. On 14 December it was about 64%.
 
 ## Test run, 19 December 2026
 
