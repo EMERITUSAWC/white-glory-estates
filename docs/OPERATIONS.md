@@ -177,3 +177,9 @@ Not yet tried against live Resend, Hubtel, Twilio or Meta accounts.
 - Only staff whose role may see finance can print them, and every print is written to the audit log.
 - Company details at the top come from BUSINESS_ADDRESS, BUSINESS_PHONE, BUSINESS_TIN and BUSINESS_REGISTRATION_NUMBER.
 - These are commission invoices only. Before charging VAT or the other levies on them, check with an accountant whether the agency must register for VAT and issue GRA E-VAT invoices; that is not built.
+
+## 11. Saved-search email alerts
+
+- Signed-in customers with a confirmed email can press "Email me new matches" under search results. They can keep up to 10 alerts, see them on their account page, and stop any of them there or by the link in each email.
+- Once an hour the server (when `OUTBOX_INTERVAL_SECONDS` is set) or `npm run alerts:send` looks at alerts that have not been checked for about a day, and queues one email per alert listing properties that went live since the last check. The outbox then sends them.
+- The button only shows when email sending is set up. Closing an account stops its alerts. Emails never go to an unconfirmed address.

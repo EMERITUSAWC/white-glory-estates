@@ -9,6 +9,9 @@ import { SearchForm } from "@/components/site/SearchForm";
 import { Pagination } from "@/components/site/Pagination";
 import { formatNumber } from "@/lib/locale";
 import { t } from "@/lib/i18n";
+import { SaveSearch } from "@/components/site/SaveSearch";
+import { currentCustomerId } from "@/lib/auth/cookies";
+import { channelLive } from "@/lib/notify/providers";
 
 type Raw = Record<string, string | string[] | undefined>;
 
@@ -53,6 +56,11 @@ export async function Results({ raw, base, heading, intro, fixed }: { raw: Raw; 
   const r = await searchPublic(db, getStorage(), f);
   const params = paramsOf(f, fixed);
   const closed = f.scope === "closed";
+  // Email alerts only make sense when email can actually be sent, for live listings, and for a search that asks for something.
+  const alertQuery = new URLSearchParams({ ...paramsOf(f), ...(fixed ? { listing: fixed } : {}) }).toString();
+  const alerts = !closed && channelLive("email") && alertQuery !== "";
+  const signedIn = alerts ? !!(await currentCustomerId()) : false;
+  const here = `${base}${Object.keys(params).length ? `?${new URLSearchParams(params)}` : ""}`;
   const sortLink = (value: string, label: string) => {
     const q = new URLSearchParams({ ...params, sort: value });
     if (value === "newest") q.delete("sort");
@@ -76,9 +84,12 @@ export async function Results({ raw, base, heading, intro, fixed }: { raw: Raw; 
         <SearchForm f={f} action={base} />
       </div>
       <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
-        <p aria-live="polite" className="text-charcoal-soft">
-          {r.total === 0 ? t("results.none") : t("results.count", { n: r.total, count: formatNumber(r.total) })}
-        </p>
+        <div className="flex flex-wrap items-center gap-4">
+          <p aria-live="polite" className="text-charcoal-soft">
+            {r.total === 0 ? t("results.none") : t("results.count", { n: r.total, count: formatNumber(r.total) })}
+          </p>
+          {alerts ? <SaveSearch query={alertQuery} signedIn={signedIn} back={here} /> : null}
+        </div>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("results.sortLabel")}>
           {sortLink("newest", t("results.newest"))}
           {sortLink("price_low", t("results.priceLow"))}

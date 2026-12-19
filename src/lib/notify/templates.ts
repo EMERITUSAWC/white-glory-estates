@@ -138,3 +138,24 @@ export function confirmEmail(v: { name: string; link: string; hours: number }): 
     sensitive: true,
   };
 }
+
+export function searchAlert(v: { name: string; label: string; items: { title: string; price: string | null; place: string; link: string }[]; more: number; manageLink: string; stopLink: string }): Rendered {
+  const n = v.items.length + v.more;
+  return {
+    template: "search.alert",
+    subject: `${n} new ${n === 1 ? "property matches" : "properties match"} your search`,
+    body: [
+      `Hello ${first(v.name)},`,
+      "",
+      `New on our site for your search "${v.label}":`,
+      "",
+      ...v.items.flatMap((i) => [`${i.title}${i.price ? `, ${i.price}` : ""}${i.place ? ` (${i.place})` : ""}`, i.link, ""]),
+      ...(v.more ? [`And ${v.more} more on the site.`, ""] : []),
+      `Change your alerts: ${v.manageLink}`,
+      `Stop this alert: ${v.stopLink}`,
+      "",
+      sign(),
+    ].join("\n"),
+    sensitive: false,
+  };
+}

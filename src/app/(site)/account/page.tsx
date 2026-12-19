@@ -13,6 +13,8 @@ import { formatDate } from "@/lib/locale";
 import { channelLive } from "@/lib/notify/providers";
 import { ConfirmEmailNotice } from "./AccountForms";
 import { t } from "@/lib/i18n";
+import { listSearches } from "@/lib/customer/alerts";
+import { stopAlertAction } from "../alert-actions";
 
 export const metadata = { title: "My account", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -24,6 +26,7 @@ export default async function Account() {
   const id = await currentCustomerId();
   if (!id) redirect("/account/login?next=/account");
   const me = await getProfile(db, id);
+  const alerts = await listSearches(db, id);
   if (!me) redirect("/account/login");
   const ids = await savedIds(db, id);
   const cards = await cardsByIds(db, getStorage(), ids);
@@ -66,6 +69,25 @@ export default async function Account() {
           </ul>
         )}
       </section>
+
+      {channelLive("email") || alerts.length ? (
+        <section className="mt-12" aria-labelledby="alerts-h">
+          <h2 id="alerts-h" className="text-3xl">{t("alerts.title")}</h2>
+          <p className="mt-1 text-sm text-charcoal-soft">{t("alerts.lead")}</p>
+          {alerts.length === 0 ? (
+            <p className="mt-3 rounded-md border border-line bg-ivory p-5 text-sm">{t("alerts.none")}</p>
+          ) : (
+            <ul className="mt-4 divide-y divide-line rounded-lg border border-line bg-white">
+              {alerts.map((a) => (
+                <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
+                  <span>{a.label}</span>
+                  <form action={stopAlertAction.bind(null, a.id)}><button className="underline underline-offset-4">{t("alerts.stop")}</button></form>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
 
       <section className="mt-12" aria-labelledby="saved-h">
         <h2 id="saved-h" className="text-3xl">{t("acc.saved")}</h2>
