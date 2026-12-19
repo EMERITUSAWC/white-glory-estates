@@ -11,42 +11,43 @@ Scoring: Excellent 100, Needs improvement 75, Incomplete 35, Critical 0. Coding 
 
 ## Inventory
 
-Updated 14 December 2026, evening. Work coded today sits on branches and has not been through the full test run yet, so nothing coded today is rated Excellent.
+Updated 19 December 2026. The whole stack passed the full test run (424 tests, typecheck, lint, build, drizzle-kit generate) and is merged into `develop`. Parts still waiting on outside keys, accounts or advice stay at Needs improvement.
 
 | # | Part | Rating | Why |
 |---|------|--------|-----|
 | 1 | Staff sign-in, sessions, roles, 2FA | Excellent | Argon2id, lockout, server-side permission checks, 2FA with recovery codes, all tested |
 | 2 | Audit log | Excellent | Append-only, enforced by database triggers |
-| 3 | Property records and lifecycle | Needs improvement | Edit guard against two staff overwriting each other coded, not yet tested |
+| 3 | Property records and lifecycle | Excellent | Edit guard against two staff overwriting each other tested |
 | 4 | Photos, videos and private documents | Needs improvement | Works locally; Cloudflare R2 and ClamAV never tested for real |
-| 5 | Public marketplace and SEO | Needs improvement | Area map and default share image coded, not yet tested |
+| 5 | Public marketplace and SEO | Excellent | Area map, default share image and French pages tested; pages answered on a test run of the built site |
 | 6 | Owner submissions and verification | Excellent | Tracking codes, four recorded checks, two-person approval |
-| 7 | Enquiries, CRM and viewings | Needs improvement | Agent alerts and customer viewing messages coded, not yet tested |
-| 8 | Customer accounts | Needs improvement | Password reset and email confirmation coded, not yet tested |
-| 9 | Finance and analytics | Needs improvement | PDF invoices and numbered receipts coded, not yet tested; no VAT (needs an accountant's answer) or recurring rent |
+| 7 | Enquiries, CRM and viewings | Excellent | Agent alerts and customer viewing messages tested with test senders |
+| 8 | Customer accounts | Excellent | Password reset and email confirmation tested |
+| 9 | Finance and analytics | Needs improvement | PDF invoices and numbered receipts tested; VAT needs an accountant's answer |
 | 10 | Website and legal pages | Needs improvement | No page is live; privacy and terms need a Ghanaian lawyer |
-| 11 | Security hardening | Needs improvement | Turnstile coded on four public forms, off until keys exist, not yet tested; `npm audit` never run |
+| 11 | Security hardening | Needs improvement | Turnstile tested, off until keys exist; `npm audit` finds 0 known vulnerabilities in the live packages |
 | 12 | Staff admin (Team) | Excellent | Tested with 27 browser checks |
-| 13 | Backups | Needs improvement | Encrypted off-site copy and nightly schedule coded, not yet tested; needs a bucket, a key and GitHub Actions working |
-| 14 | Email, SMS and WhatsApp | Needs improvement | Outbox and four providers coded, off until keys exist; database rules checked on real PostgreSQL; full tests not yet run |
-| 15 | Self-service password reset | Needs improvement | Coded for customers and staff, not yet tested |
+| 13 | Backups | Needs improvement | Encryption and off-site upload tested against a test bucket; needs a real bucket, a key and GitHub Actions |
+| 14 | Email, SMS and WhatsApp | Needs improvement | Outbox tested, including a timing fix; off until provider keys exist |
+| 15 | Self-service password reset | Excellent | Tested for customers and staff |
 | 16 | Languages (i18n) | Needs improvement | Every public page in English and French (362 phrases), including property types, statuses, rent periods, check results and the how-we-verify page; staff screens and the editable About, Contact and legal pages stay English; French needs a native check |
-| 17 | Currencies | Needs improvement | 8 currencies, chosen by APP_CURRENCIES; not yet tested |
-| 18 | Time zones | Needs improvement | One setting for the agency's zone; not yet tested |
+| 17 | Currencies | Excellent | 8 currencies, chosen by APP_CURRENCIES; tested |
+| 18 | Time zones | Excellent | One setting for the agency's zone; tested |
 | 19 | Swappable SMS and payment providers | Needs improvement | SMS and WhatsApp swappable; no online payments (not needed yet for an agency) |
 | 20 | Privacy controls | Needs improvement | Consent wording needs legal review under Act 843 |
-| 21 | Map | Needs improvement | OpenStreetMap area map coded (no key or fee), shown to about 1 km only; not yet tested |
+| 21 | Map | Excellent | OpenStreetMap area map (no key or fee), shown to about 1 km only; tested |
 | 22 | Staging deploy | Needs improvement | Render free plan limits (sleep, 30-day database, uploads wiped on redeploy) |
 | 23 | Automatic tests on GitHub | Needs improvement | Workflow written; GitHub Actions blocked by the account billing lock |
 | 24 | Design system | Needs improvement | Own White Glory brand tokens, kept on purpose |
+| 25 | Tenancies and renewals | Excellent | Who rents what until when, renewals, early ends, ending-soon list; tested |
 
-Score: 4 Excellent, 20 Needs improvement, 0 Incomplete, 0 Critical = 1,900 of 2,400, about **79% coded**. Earlier today it was about 64%.
+Score: 13 Excellent, 12 Needs improvement, 0 Incomplete, 0 Critical = 2,200 of 2,500, about **88% coded**. On 14 December it was about 64%.
 
-## Branches waiting for the test run
+## Test run, 19 December 2026
 
-Each branch builds on the one before, so `feat/turnstile` holds all of today's work:
-`feat/locale`, `feat/notifications`, `feat/currencies`, `feat/edit-guard`, `feat/email-check`, `feat/ci`, `feat/i18n`, `feat/map`, `feat/documents`, `feat/backups`, `feat/i18n-more`, `feat/turnstile`.
-Once the packages are installed: run `npm ci`, the test database, `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` and `npx drizzle-kit generate` (must find nothing new), fix what fails, then merge into `develop`.
+All of the branches from 14 December plus `feat/tenancies` were merged into `develop` after: 424 tests passing on PostgreSQL 16, `tsc --noEmit` clean, lint with 0 errors, `next build` passing, `drizzle-kit generate` finding nothing new, and `npm audit --omit=dev` finding 0 vulnerabilities. The built site was started and its main pages answered, in English and in French (APP_LOCALE=fr-CI).
+Fixed during the run: the outbox now compares due times with the database clock (a message queued in the same millisecond could wait one round), the backup prefix refuses `.` and `..`, a type on the owner tracking page, and default values in the hand-written schema snapshots.
+`main` (what staging runs) has not moved; merging into main waits for the owner's yes.
 
 ## Design system decision
 
