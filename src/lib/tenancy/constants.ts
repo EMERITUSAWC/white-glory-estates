@@ -4,3 +4,6 @@ export const TENANCY_STATUS_LABELS: Record<TenancyStatus, string> = { active: "A
 
 /** How far ahead the team is warned that a tenancy is ending, so there is time to renew or re-let. */
 export const ENDING_SOON_DAYS = 90;
+
+/** How far ahead the team is shown that a tenant's next rent is due. */
+export const RENT_DUE_SOON_DAYS = 30;

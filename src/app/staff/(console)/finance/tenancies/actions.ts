@@ -5,10 +5,10 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db/client";
 import { currentUserId } from "@/lib/auth/cookies";
 import { PermissionDenied } from "@/lib/rbac/access";
-import { parseMoney } from "@/lib/finance/constants";
+import { PAYMENT_METHODS, parseMoney } from "@/lib/finance/constants";
 import { RENT_PERIODS } from "@/lib/property/constants";
 import { defaultCurrency, isCurrency, type Currency } from "@/lib/locale";
-import { createTenancy, endTenancy, renewTenancy, TenancyError } from "@/lib/tenancy/service";
+import { createTenancy, endTenancy, recordRentPayment, renewTenancy, TenancyError, voidRentPayment } from "@/lib/tenancy/service";
 
 export type TenancyState = { error?: string; ok?: string; values?: Record<string, string> } | undefined;
 
@@ -80,6 +80,30 @@ export async function renewTenancyAction(id: string, _: TenancyState, f: FormDat
     const t = await renewTenancy(db, await actor(), id, { endDate: text(f, "endDate"), rentMinor, advanceMonths: months(f) });
     refresh();
     return { ok: `Renewed as ${t.reference}, running to ${t.endDate}.` };
+  } catch (e) {
+    return fail(e, values(f));
+  }
+}
+
+export async function recordRentAction(id: string, today: string, _: TenancyState, f: FormData): Promise<TenancyState> {
+  const amountMinor = parseMoney(text(f, "amount"));
+  if (!amountMinor) return { error: "Enter the amount received.", values: values(f) };
+  const method = text(f, "method");
+  if (!PAYMENT_METHODS.includes(method as never)) return { error: "Choose how it was paid.", values: values(f) };
+  try {
+    await recordRentPayment(db, await actor(), id, { amountMinor, monthsCovered: Number(text(f, "months")), receivedOn: text(f, "receivedOn"), method: method as (typeof PAYMENT_METHODS)[number], reference: text(f, "reference") }, today);
+    refresh();
+    return { ok: "Rent recorded." };
+  } catch (e) {
+    return fail(e, values(f));
+  }
+}
+
+export async function voidRentAction(paymentId: string, _: TenancyState, f: FormData): Promise<TenancyState> {
+  try {
+    await voidRentPayment(db, await actor(), paymentId, text(f, "reason"));
+    refresh();
+    return { ok: "Payment voided." };
   } catch (e) {
     return fail(e, values(f));
   }
