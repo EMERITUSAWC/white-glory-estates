@@ -397,6 +397,19 @@ export const en = {
   "staff.dash.mine": "Mine",
   "staff.dash.viewingsToday": "Viewings today",
   "staff.dash.canDo": "What you can do",
+  "flyer.forSale": "For sale",
+  "flyer.forRent": "For rent",
+  "flyer.forLease": "For lease",
+  "flyer.beds": "1 bedroom|{n} bedrooms",
+  "flyer.baths": "1 bathroom|{n} bathrooms",
+  "flyer.land": "{size} m2 of land",
+  "flyer.viewing": "Book a viewing",
+  "flyer.whatsapp": "WhatsApp: {number}",
+  "flyer.email": "Email: {email}",
+  "flyer.online": "All photos and details: {url}",
+  "flyer.note": "Quote {reference}. We share the exact address when you book a viewing. Details are as given to us and may change.",
+  "flyer.download": "Download flyer (PDF)",
+  "flyer.notLive": "A flyer can be made once the property is live on the website.",
 } as const;
 
 export type MessageKey = keyof typeof en;

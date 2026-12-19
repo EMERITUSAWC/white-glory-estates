@@ -9,6 +9,7 @@ import { PROPERTY_STATUSES, STATUS_LABELS, canTransition, isClosedDeal, required
 import { formatPrice } from "@/lib/property/constants";
 import { propertyToValues } from "@/lib/property/values";
 import { btnQuiet } from "@/components/ui";
+import { t } from "@/lib/i18n";
 import { getStorage } from "@/lib/storage";
 import { listMedia } from "@/lib/media/service";
 import { listDocuments } from "@/lib/documents/service";
@@ -108,6 +109,9 @@ export default async function PropertyPage({ params, searchParams }: { params: P
           {STATUS_LABELS[status]} · for {p.listingType} · {p.priceMinor ? formatPrice(p.priceMinor, p.currency) : "no price yet"}
           {p.transactionDate ? ` · deal date ${p.transactionDate}` : ""}
         </p>
+        {["available", "reserved", "under_negotiation"].includes(p.status) ? (
+          <p className="mt-2 text-sm"><a className="underline underline-offset-4" href={`/staff/properties/${p.id}/flyer`}>{t("flyer.download")}</a> <span className="text-charcoal-soft">· for WhatsApp and printing</span></p>
+        ) : null}
         {p.status === "sold" || p.status === "rented" || p.status === "leased" ? (
           <p className="mt-2 text-sm">In the {STATUS_LABELS[status]} archive. The record, photos and history are kept.</p>
         ) : null}
