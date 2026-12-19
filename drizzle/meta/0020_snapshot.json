@@ -1785,7 +1785,7 @@
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
-          "default": "false"
+          "default": false
         },
         "status": {
           "name": "status",
@@ -1800,7 +1800,7 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "default": "0"
+          "default": 0
         },
         "next_attempt_at": {
           "name": "next_attempt_at",

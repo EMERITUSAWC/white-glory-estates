@@ -45,11 +45,14 @@ export async function processOutbox(db: Db, providers: ProviderSet, opts: { limi
   const now = opts.now ?? new Date();
   const limit = Math.max(1, Math.min(opts.limit ?? 25, 200));
   const lease = new Date(now.getTime() + STUCK_AFTER_MINUTES * 60_000);
+  // The database stores microseconds and a JavaScript date only milliseconds, so a message queued in this same millisecond
+  // would look a fraction of a millisecond "not yet due". Without a test clock, compare with the database's own clock.
+  const dueBy = opts.now ? sql`${opts.now}` : sql`clock_timestamp()`;
   const claimed = await db.execute<Claimed>(sql`
     UPDATE notifications SET status = 'sending', attempts = attempts + 1, next_attempt_at = ${lease}
     WHERE id IN (
       SELECT id FROM notifications
-      WHERE status IN ('queued', 'sending') AND next_attempt_at <= ${now}
+      WHERE status IN ('queued', 'sending') AND next_attempt_at <= ${dueBy}
       ORDER BY next_attempt_at
       LIMIT ${limit}
       FOR UPDATE SKIP LOCKED

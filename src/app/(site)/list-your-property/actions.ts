@@ -63,7 +63,7 @@ export async function submitOwnerForm(_: OwnerFormState, f: FormData): Promise<O
 
 type Tracked = Awaited<ReturnType<typeof trackSubmission>>;
 export type TrackState =
-  | { error?: string; values?: { reference: string }; result?: Tracked & { receivedText: string; steps: (Tracked["steps"][number] & { atText: string })[] } }
+  | { error?: string; values?: { reference: string }; result?: Omit<Tracked, "steps"> & { receivedText: string; steps: (Tracked["steps"][number] & { atText: string })[] } }
   | undefined;
 
 export async function trackOwnerForm(_: TrackState, f: FormData): Promise<TrackState> {

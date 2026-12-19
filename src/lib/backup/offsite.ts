@@ -28,7 +28,7 @@ export function offsiteFromEnv(env: Record<string, string | undefined> = process
   }
   if (!/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(bucket)) throw new Error("BACKUP_S3_BUCKET is not a valid bucket name.");
   const prefix = (env.BACKUP_S3_PREFIX ?? "white-glory/").trim().replace(/^\/+/, "");
-  if (prefix && !/^[\w./-]+\/$/.test(prefix)) throw new Error("BACKUP_S3_PREFIX must be letters, numbers, dots, dashes or slashes, ending in a slash.");
+  if (prefix && (!/^[\w./-]+\/$/.test(prefix) || prefix.split("/").some((part) => part === "." || part === ".."))) throw new Error("BACKUP_S3_PREFIX must be letters, numbers, dots, dashes or slashes, ending in a slash.");
   return {
     endpointHost: host,
     region: (env.BACKUP_S3_REGION ?? "auto").trim() || "auto",
