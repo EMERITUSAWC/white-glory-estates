@@ -109,6 +109,9 @@ export default async function PropertyPage({ params, searchParams }: { params: P
           {STATUS_LABELS[status]} · for {p.listingType} · {p.priceMinor ? formatPrice(p.priceMinor, p.currency) : "no price yet"}
           {p.transactionDate ? ` · deal date ${p.transactionDate}` : ""}
         </p>
+        {me.perms.has("enquiry.view") ? (
+          <p className="mt-2 text-sm"><a className="underline underline-offset-4" href={`/staff/properties/${p.id}/owner-report`}>Listing report for the owner (PDF)</a> <span className="text-charcoal-soft">· days on the market, enquiries and viewings</span></p>
+        ) : null}
         {["available", "reserved", "under_negotiation"].includes(p.status) ? (
           <p className="mt-2 text-sm"><a className="underline underline-offset-4" href={`/staff/properties/${p.id}/flyer`}>{t("flyer.download")}</a> <span className="text-charcoal-soft">· for WhatsApp and printing</span></p>
         ) : null}
