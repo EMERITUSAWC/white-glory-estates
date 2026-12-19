@@ -169,6 +169,13 @@
       "when": 1796679273768,
       "tag": "0023_receipt_numbers",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796679873768,
+      "tag": "0024_tenancies",
+      "breakpoints": true
     }
   ]
 }

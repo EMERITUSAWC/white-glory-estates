@@ -4,6 +4,8 @@ import { requireStaff } from "@/lib/auth/staff";
 import { EXPENSE_LABELS, MONTH_RE, formatMoney, type ExpenseCategory } from "@/lib/finance/constants";
 import { currentMonth, monthReport } from "@/lib/finance/reports";
 import { propertiesNeedingDeal } from "@/lib/finance/service";
+import { endingSoonCount } from "@/lib/tenancy/service";
+import { ENDING_SOON_DAYS } from "@/lib/tenancy/constants";
 import { field, btn } from "@/components/ui";
 import { currencyInfo, formatMonth } from "@/lib/locale";
 
@@ -15,7 +17,7 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
   const me = await requireStaff("finance.view");
   const { month: raw } = await searchParams;
   const month = raw && MONTH_RE.test(raw) ? raw : currentMonth();
-  const [report, missing] = await Promise.all([monthReport(db, month), propertiesNeedingDeal(db)]);
+  const [report, missing, ending] = await Promise.all([monthReport(db, month), propertiesNeedingDeal(db), endingSoonCount(db, new Date().toISOString().slice(0, 10))]);
   const canManage = me.perms.has("finance.manage");
   const canExport = me.perms.has("report.export");
   return (
@@ -33,6 +35,7 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
       <nav className="mt-4 flex flex-wrap gap-4 text-sm" aria-label="Finance">
         <Link className="underline underline-offset-4" href="/staff/finance/deals">Deals and commissions</Link>
         <Link className="underline underline-offset-4" href="/staff/finance/expenses">Expenses</Link>
+        <Link className="underline underline-offset-4" href="/staff/finance/tenancies">Tenancies{ending ? ` (${ending} ending within ${ENDING_SOON_DAYS} days)` : ""}</Link>
         <Link className="underline underline-offset-4" href="/staff/analytics">Enquiry and listing activity</Link>
       </nav>
 
