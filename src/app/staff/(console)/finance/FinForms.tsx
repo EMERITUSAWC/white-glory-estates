@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { btn, btnQuiet, field, label } from "@/components/ui";
 import { EXPENSE_CATEGORIES, EXPENSE_LABELS, PAYMENT_METHODS, PAYMENT_METHOD_LABELS } from "@/lib/finance/constants";
 import { recordDealAction, recordExpenseAction, recordPaymentAction, recordPayoutAction, voidAction, type FinState } from "./actions";
+import { currencyOptionLabel } from "@/lib/locale";
 
 const msg = (s: FinState) =>
   s?.error ? <p role="alert" className="rounded-md border border-danger/40 bg-white px-4 py-3 text-sm text-danger">{s.error}</p> : s?.ok ? <p role="status" className="rounded-md border border-forest-700/30 bg-forest-100 px-4 py-3 text-sm">{s.ok}</p> : null;
@@ -99,7 +100,7 @@ export function VoidForm({ kind, id, dealId, what }: { kind: "deal" | "payment" 
   );
 }
 
-export function ExpenseForm({ today }: { today: string }) {
+export function ExpenseForm({ today, currencies }: { today: string; currencies: string[] }) {
   const [state, run, pending] = useActionState(recordExpenseAction, undefined);
   const v = state?.values ?? {};
   return (
@@ -109,7 +110,7 @@ export function ExpenseForm({ today }: { today: string }) {
         <label className={label}>Category<select name="category" defaultValue={v.category || "marketing"} className={field}>{EXPENSE_CATEGORIES.map((c) => <option key={c} value={c}>{EXPENSE_LABELS[c]}</option>)}</select></label>
         <label className={label}>Date<input name="date" type="date" defaultValue={v.date || today} className={field} required /></label>
         <label className={label}>Amount<input name="amount" defaultValue={state?.error ? v.amount : ""} inputMode="decimal" className={field} required /></label>
-        <label className={label}>Currency<select name="currency" defaultValue={v.currency || "GHS"} className={field}><option value="GHS">GH₵ (cedis)</option><option value="USD">US$ (dollars)</option></select></label>
+        <label className={label}>Currency<select name="currency" defaultValue={v.currency || currencies[0]} className={field}>{currencies.map((c) => <option key={c} value={c}>{currencyOptionLabel(c)}</option>)}</select></label>
         <label className={`${label} sm:col-span-2`}>What it was for<input name="description" defaultValue={state?.error ? v.description : ""} maxLength={300} className={field} required /></label>
       </div>
       <button disabled={pending} className={btn}>{pending ? "Saving" : "Record expense"}</button>

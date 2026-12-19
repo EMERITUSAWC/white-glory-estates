@@ -5,6 +5,7 @@ import { listSubmissions } from "@/lib/submission/service";
 import { RELATIONSHIP_LABELS, SUBMISSION_STATUSES, SUBMISSION_STATUS_LABELS, type SubmissionStatus } from "@/lib/submission/constants";
 import { PROPERTY_TYPES } from "@/lib/property/constants";
 import { field } from "@/components/ui";
+import { formatDate } from "@/lib/locale";
 
 export const metadata = { title: "Owner submissions", robots: { index: false, follow: false } };
 
@@ -14,7 +15,7 @@ const TABS: { key: string; label: string }[] = [
   { key: "all", label: "All" },
 ];
 
-const when = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Accra" });
+const when = (d: Date) => formatDate(d, "short");
 
 export default async function Submissions({ searchParams }: { searchParams: Promise<{ tab?: string; q?: string }> }) {
   const me = await requireStaff("submission.view");

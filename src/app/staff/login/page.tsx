@@ -1,5 +1,6 @@
 import { LoginForm } from "./LoginForm";
 import { Logo } from "@/components/Logo";
+import { channelLive } from "@/lib/notify/providers";
 
 export const metadata = { title: "Staff sign in", robots: { index: false, follow: false } };
 
@@ -10,7 +11,7 @@ export default function StaffLogin() {
         <Logo />
         <h1 className="mt-8 text-3xl">Staff sign in</h1>
         <p className="mt-1 text-sm text-charcoal-soft">For White Glory employees only.</p>
-        <LoginForm />
+        <LoginForm canReset={channelLive("email")} />
       </div>
     </main>
   );

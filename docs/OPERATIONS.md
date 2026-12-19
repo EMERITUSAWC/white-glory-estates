@@ -21,6 +21,7 @@ Set these on the server. Never put them in the code or commit them.
 | `CLAMD_HOST`, `CLAMD_PORT`, `CLAMD_TIMEOUT_MS` | With scanning | Where the ClamAV scanner listens. Defaults `127.0.0.1`, `3310`, `20000`. |
 | `CSP_MODE` | No | Set `report-only` for a first trial on a new host: the security policy then warns in the browser console instead of blocking. Remove it afterwards. |
 | `BACKUP_DIR`, `BACKUP_KEEP` | No | Where backups go (default `./backups`) and how many to keep (default 14). |
+| `BACKUP_ENCRYPTION_KEY`, `BACKUP_S3_*` | No | Encrypted off-site copy; see section 4. |
 
 ## 2. First deploy
 
@@ -92,9 +93,26 @@ This was run for real on the development database: 31 tables restored with match
 4. For local storage, unpack the files: `tar -xzf backups/<folder>/files.tar.gz -C ./storage`
 5. Start the site and check that you can sign in and open a property.
 
-### Where to keep backups
+### Where to keep backups: the encrypted off-site copy
 
-Copy each backup folder to a different place from the site: another provider or an encrypted drive. Backups contain personal data and confidential property documents. The script restricts file permissions but does not encrypt the files, so use encrypted storage. **Not yet done:** the schedule and the off-site copy. Suggested: daily backup, weekly restore check, monthly look at one restored property.
+Coded, not yet switched on. When `BACKUP_S3_BUCKET` is set, `scripts/backup.ts` also:
+
+1. packs the backup folder, encrypts it with `BACKUP_ENCRYPTION_KEY` (AES-256-GCM, so any change to the file is detected), and
+2. uploads it to the bucket as `white-glory/wg-YYYYMMDDTHHMMSSZ.tar.gz.enc`, with a `.sha256` file beside it, then asks the bucket for the stored size and only reports success if it matches.
+
+Nothing goes off site unencrypted: with a bucket and no key, the backup stops before it starts. The script never deletes anything from the bucket. Set an expiry rule on the bucket instead (for example keep 35 days), and turn on object lock or versioning if the provider offers it, so a stolen key on the server cannot wipe the history.
+
+The key: make it once with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`, keep it in a password manager and somewhere offline, and never in the same place as the bucket's keys. Without it no off-site backup can be opened.
+
+To open an off-site backup: download the `.enc` file, then
+`BACKUP_ENCRYPTION_KEY=... npx tsx scripts/backup-decrypt.ts wg-20261214T020000Z.tar.gz.enc ./restored`
+It refuses a wrong key or a damaged file, checks the files against the manifest, and prints the folder to pass to `restore-check.ts`.
+
+### The nightly schedule
+
+`.github/workflows/backup.yml` runs the backup every night at 02:00 UTC and sends it off site. It is off until the repository variable `BACKUP_ENABLED` is `true` and its secrets are set (listed at the top of the file). It runs on GitHub, not on the Render web service, because that service sleeps when idle on the free plan and its disk is wiped on every redeploy. It needs GitHub Actions working on the account.
+
+Suggested routine: nightly backup (automatic), a weekly restore check of the newest off-site copy, and a monthly look at one restored property.
 
 ## 5. Two-factor sign-in
 
@@ -122,3 +140,40 @@ Copy each backup folder to a different place from the site: another provider or 
 ## 8. Keeping up to date
 
 Next.js publishes security releases monthly. Check at least monthly: `npm outdated`, then `npm audit`, update, run `npx vitest run`, `npx tsc --noEmit`, `npx next build`, then deploy. See SECURITY.md for the state of this check today.
+
+## 9. Messages: email, SMS and WhatsApp
+
+Every message is written to an outbox table first and sent by a separate step, so a slow provider never holds up a page. Nothing reaches a real person until a provider and its keys are set.
+
+What is sent today:
+- New website enquiry: an email to the assigned agent (a link to the staff page, no customer details), and a receipt to the customer if they gave an email.
+- Enquiry handed to a colleague: an email to that colleague.
+- Viewing booked or cancelled: a message to the customer by the route they chose (SMS, WhatsApp or email).
+- Owner submission: an email with the reference and tracking code, if the owner gave an email.
+- Forgot password (customers and staff): a one-time link valid for one hour, then a "your password was changed" email.
+
+Settings: `EMAIL_PROVIDER` (none, log, resend), `SMS_PROVIDER` (none, log, hubtel, twilio), `WHATSAPP_PROVIDER` (none, log, meta). The keys for each are listed in `.env.example`. A real provider with a missing or malformed key is reported in the server log and nothing is sent, but the site keeps working.
+
+How queued messages leave:
+- One server: set `OUTBOX_INTERVAL_SECONDS=60` and the web server sends every minute.
+- A scheduler: run `npm run notify:send`, or POST to `/internal/outbox` with `Authorization: Bearer <OUTBOX_SECRET>` (32 characters or more). Without `OUTBOX_SECRET` that address answers 404.
+
+Rules:
+- A failed send is retried after 1, 5, 30, 120 and 720 minutes, then marked failed. A timeout is never retried, because the provider may already have it.
+- Messages holding a one-time link or code have their text replaced by a removal notice once sent, failed or cancelled.
+- Outbox rows are never deleted, and who a message went to and what it said cannot be changed (database triggers).
+- "Forgot your password?" links appear only when `EMAIL_PROVIDER` is a real provider.
+- WhatsApp only delivers business-started messages through a template that Meta has approved. Create one with a single body variable and put its name in `WHATSAPP_TEMPLATE`.
+- Hubtel sender IDs must be registered with Hubtel before use.
+
+Not yet tried against live Resend, Hubtel, Twilio or Meta accounts.
+
+
+## 10. Invoices and receipts
+
+- On a deal's page in Finance, "Download the invoice (PDF)" gives the client's commission invoice. Its number is the deal's number with INV in front (DEAL-001042 becomes INV-001042), so it never changes.
+- Every payment recorded on a deal gets its own receipt number (RCT-001001 and up), given by the database once and never reused. Each payment has a "Receipt (PDF)" link.
+- A voided deal or payment still prints, with a red VOID notice, so the record matches what was handed out.
+- Only staff whose role may see finance can print them, and every print is written to the audit log.
+- Company details at the top come from BUSINESS_ADDRESS, BUSINESS_PHONE, BUSINESS_TIN and BUSINESS_REGISTRATION_NUMBER.
+- These are commission invoices only. Before charging VAT or the other levies on them, check with an accountant whether the agency must register for VAT and issue GRA E-VAT invoices; that is not built.

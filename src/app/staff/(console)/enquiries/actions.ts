@@ -7,6 +7,7 @@ import { currentUserId } from "@/lib/auth/cookies";
 import { PermissionDenied } from "@/lib/rbac/access";
 import { ENQUIRY_STATUSES, type EnquiryStatus } from "@/lib/enquiry/constants";
 import { EnquiryError, addEnquiryNote, assignEnquiry, changeEnquiryStatus, createStaffEnquiry, scheduleAppointment, updateAppointment } from "@/lib/enquiry/service";
+import { localInputToUtc } from "@/lib/locale";
 
 export type EnqState = { error?: string; ok?: string; value?: string; values?: Record<string, string> } | undefined;
 
@@ -68,9 +69,9 @@ export async function assignAction(id: string, _: EnqState, f: FormData): Promis
 export async function scheduleAction(id: string, _: EnqState, f: FormData): Promise<EnqState> {
   const values = { when: text(f, "when"), duration: text(f, "duration"), agent: text(f, "agent"), note: text(f, "note") };
   try {
-    // Ghana is on UTC all year, so the time typed in the form is the time on the clock in Accra.
-    const scheduledAt = new Date(`${values.when}:00Z`);
-    if (!values.when || Number.isNaN(scheduledAt.getTime())) return { error: "Choose the date and time of the viewing.", values };
+    // The time typed in the form is clock time in the agency's time zone (APP_TIME_ZONE, default Accra).
+    const scheduledAt = localInputToUtc(values.when);
+    if (!scheduledAt) return { error: "Choose the date and time of the viewing.", values };
     await scheduleAppointment(db, await actor(), id, { scheduledAt, durationMinutes: Number(values.duration) || 45, agentUserId: values.agent, note: values.note });
     refresh(id);
     return { ok: "Viewing booked." };

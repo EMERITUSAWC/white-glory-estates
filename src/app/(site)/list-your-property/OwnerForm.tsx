@@ -2,16 +2,22 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
-import { CATEGORIES, CURRENCIES, PROPERTY_TYPES, REGIONS, RENT_PERIODS } from "@/lib/property/constants";
+import { CATEGORIES, PROPERTY_TYPES, REGIONS, RENT_PERIODS } from "@/lib/property/constants";
+import { currencyOptionLabel } from "@/lib/locale";
 import { LISTING_TYPES } from "@/lib/property/lifecycle";
 import { CONSENT_TEXT, RELATIONSHIPS, RELATIONSHIP_LABELS } from "@/lib/submission/constants";
+import type { OwnerFormLabels } from "./labels";
+import { useT } from "@/lib/i18n/client";
+import type { MessageKey } from "@/lib/i18n";
 import { btn, field, label } from "@/components/ui";
 import { submitOwnerForm } from "./actions";
+import { TurnstileBox } from "@/components/site/TurnstileBox";
 
 const pretty = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " ");
 
-export function OwnerForm() {
+export function OwnerForm({ currencies, labels: L, turnstileSiteKey }: { currencies: string[]; labels: OwnerFormLabels; turnstileSiteKey?: string | null }) {
   const [state, run, pending] = useActionState(submitOwnerForm, undefined);
+  const tr = useT();
   const v = state?.values ?? {};
   const [category, setCategory] = useState(v.category || "residential");
   const [listing, setListing] = useState(v.listingType || "sale");
@@ -27,20 +33,20 @@ export function OwnerForm() {
   if (state?.done) {
     return (
       <div ref={top} role="status" className="rounded-lg border border-forest-700/30 bg-forest-100 p-6 sm:p-8">
-        <h2 className="text-3xl text-forest-800">We have your details</h2>
-        <p className="mt-3">A member of our team will contact you. Please keep these two things. We cannot email the code to you yet, and we cannot show it to you again.</p>
+        <h2 className="text-3xl text-forest-800">{L.doneTitle}</h2>
+        <p className="mt-3">{L.doneLead} {state.done.emailed ? L.doneEmailed : L.doneNotEmailed}</p>
         <dl className="mt-5 grid gap-4 sm:grid-cols-2">
           <div className="rounded-md border border-line bg-white p-4">
-            <dt className="text-sm text-charcoal-soft">Reference</dt>
+            <dt className="text-sm text-charcoal-soft">{L.reference}</dt>
             <dd className="mt-1 font-mono text-2xl tracking-wide">{state.done.reference}</dd>
           </div>
           <div className="rounded-md border border-line bg-white p-4">
-            <dt className="text-sm text-charcoal-soft">Tracking code</dt>
+            <dt className="text-sm text-charcoal-soft">{L.code}</dt>
             <dd className="mt-1 font-mono text-2xl tracking-wide">{state.done.accessCode}</dd>
           </div>
         </dl>
-        <p className="mt-5 text-sm">Write them down or take a screenshot. You can see where your submission stands at any time.</p>
-        <p className="mt-4"><Link className={btn} href={`/list-your-property/track?ref=${state.done.reference}`}>Track my submission</Link></p>
+        <p className="mt-5 text-sm">{L.keep}</p>
+        <p className="mt-4"><Link className={btn} href={`/list-your-property/track?ref=${state.done.reference}`}>{L.track}</Link></p>
       </div>
     );
   }
@@ -55,68 +61,69 @@ export function OwnerForm() {
       </div>
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-2 font-display text-3xl">About you</legend>
-        <label className={label}>Full name<input name="ownerName" defaultValue={v.ownerName} className={field} autoComplete="name" maxLength={100} required /></label>
-        <label className={label}>Phone number
+        <legend className="mb-2 font-display text-3xl">{L.aboutYou}</legend>
+        <label className={label}>{L.fullName}<input name="ownerName" defaultValue={v.ownerName} className={field} autoComplete="name" maxLength={100} required /></label>
+        <label className={label}>{L.phone}
           <input name="ownerPhone" defaultValue={v.ownerPhone} className={field} inputMode="tel" autoComplete="tel" placeholder="024 123 4567" required />
-          <span className="mt-1 block text-xs text-charcoal-soft">We will call or message you on this number.</span>
+          <span className="mt-1 block text-xs text-charcoal-soft">{L.phoneHint}</span>
         </label>
-        <label className={label}>Email, if you have one<input name="ownerEmail" type="email" defaultValue={v.ownerEmail} className={field} autoComplete="email" /></label>
-        <label className={label}>Your connection to the property
+        <label className={label}>{L.email}<input name="ownerEmail" type="email" defaultValue={v.ownerEmail} className={field} autoComplete="email" /></label>
+        <label className={label}>{L.connection}
           <select name="relationship" defaultValue={v.relationship || "owner"} className={field}>
-            {RELATIONSHIPS.map((r) => <option key={r} value={r}>{RELATIONSHIP_LABELS[r]}</option>)}
+            {RELATIONSHIPS.map((r) => <option key={r} value={r}>{L.relationships[r] ?? RELATIONSHIP_LABELS[r]}</option>)}
           </select>
         </label>
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-2 font-display text-3xl">The property</legend>
-        <label className={label}>What do you want to do?
+        <legend className="mb-2 font-display text-3xl">{L.property}</legend>
+        <label className={label}>{L.want}
           <select name="listingType" value={listing} onChange={(e) => setListing(e.target.value)} className={field}>
-            {LISTING_TYPES.map((t) => <option key={t} value={t}>{t === "sale" ? "Sell it" : t === "rent" ? "Rent it out" : "Lease it"}</option>)}
+            {LISTING_TYPES.map((t) => <option key={t} value={t}>{t === "sale" ? L.sell : t === "rent" ? L.rentOut : L.leaseIt}</option>)}
           </select>
         </label>
-        <label className={label}>Kind of property
+        <label className={label}>{L.kind}
           <select name="category" value={category} onChange={(e) => setCategory(e.target.value)} className={field}>
-            {CATEGORIES.map((c) => <option key={c} value={c}>{pretty(c)}</option>)}
+            {CATEGORIES.map((c) => <option key={c} value={c}>{L.categories[c] ?? pretty(c)}</option>)}
           </select>
         </label>
-        <label className={label}>Type
+        <label className={label}>{L.type}
           <select name="propertyType" key={category} defaultValue={types.some((t) => t.value === v.propertyType) ? v.propertyType : types[0]?.value} className={field}>
-            {types.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+            {types.map((pt) => <option key={pt.value} value={pt.value}>{tr(`type.${pt.value}` as MessageKey)}</option>)}
           </select>
         </label>
         <div className="grid grid-cols-[1fr_auto] gap-3">
-          <label className={label}>Price you have in mind
-            <input name="expectedPrice" inputMode="decimal" defaultValue={v.expectedPrice} className={field} placeholder="Optional" />
+          <label className={label}>{L.price}
+            <input name="expectedPrice" inputMode="decimal" defaultValue={v.expectedPrice} className={field} placeholder={L.optional} />
           </label>
-          <label className={label}>Currency
-            <select name="currency" defaultValue={v.currency || "GHS"} className={field}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
+          <label className={label}>{L.currency}
+            <select name="currency" defaultValue={v.currency || currencies[0]} className={field}>{currencies.map((c) => <option key={c} value={c}>{currencyOptionLabel(c)}</option>)}</select>
           </label>
         </div>
         {listing === "rent" ? (
-          <label className={label}>Rent is paid per
+          <label className={label}>{L.rentPer}
             <select name="rentPeriod" defaultValue={v.rentPeriod} className={field}>
-              <option value="">Choose</option>
-              {RENT_PERIODS.map((p) => <option key={p} value={p}>{pretty(p)}</option>)}
+              <option value="">{L.choose}</option>
+              {RENT_PERIODS.map((p) => <option key={p} value={p}>{L[p as "month" | "quarter" | "year"] ?? pretty(p)}</option>)}
             </select>
           </label>
         ) : null}
-        <label className={label}>Region
+        <label className={label}>{L.region}
           <select name="region" defaultValue={v.region} className={field} required>
-            <option value="">Choose</option>
+            <option value="">{L.choose}</option>
             {REGIONS.map((r) => <option key={r}>{r}</option>)}
           </select>
         </label>
-        <label className={label}>Town or city<input name="city" defaultValue={v.city} className={field} maxLength={80} required /></label>
-        <label className={label}>Neighbourhood or area<input name="neighbourhood" defaultValue={v.neighbourhood} className={field} maxLength={80} /></label>
-        <label className={`${label} sm:col-span-2`}>Tell us about it
-          <textarea name="description" defaultValue={v.description} rows={5} maxLength={2000} className={field} placeholder="Number of bedrooms, size of the plot, condition, anything that matters. Please do not write the exact street address or any codes." />
+        <label className={label}>{L.city}<input name="city" defaultValue={v.city} className={field} maxLength={80} required /></label>
+        <label className={label}>{L.area}<input name="neighbourhood" defaultValue={v.neighbourhood} className={field} maxLength={80} /></label>
+        <label className={`${label} sm:col-span-2`}>{L.tell}
+          <textarea name="description" defaultValue={v.description} rows={5} maxLength={2000} className={field} placeholder={L.tellHint} />
         </label>
       </fieldset>
 
       <fieldset>
-        <legend className="mb-2 font-display text-3xl">Your agreement</legend>
+        <legend className="mb-2 font-display text-3xl">{L.agreement}</legend>
+        {L.showLegalNote ? <p className="mb-3 text-sm text-charcoal-soft">{L.legalNote}</p> : null}
         <div className="rounded-md border border-line bg-ivory-deep p-5 text-sm">
           <p className="font-medium">What we do with your details</p>
           <p className="mt-2 text-charcoal-soft">We keep your name, phone number, email and the property details you give here. Our team uses them to assess the property and to contact you. They are seen only by the staff who need them, and they are not shown on the website. Nothing is published without your agreement. To see, correct or remove your details, contact us using the details at the bottom of this page.</p>
@@ -127,8 +134,9 @@ export function OwnerForm() {
         </label>
       </fieldset>
 
-      <p className="text-sm text-charcoal-soft">You do not need to send documents now. If we take the property on, our team will tell you which documents to bring or send.</p>
-      <button disabled={pending} className={btn}>{pending ? "Sending" : "Send my details"}</button>
+      <p className="text-sm text-charcoal-soft">{L.noDocs}</p>
+      <TurnstileBox siteKey={turnstileSiteKey} action="list_property" resetKey={state} />
+      <button disabled={pending} className={btn}>{pending ? L.sending : L.send}</button>
     </form>
   );
 }

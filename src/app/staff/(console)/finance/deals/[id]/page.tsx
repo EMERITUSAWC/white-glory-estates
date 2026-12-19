@@ -25,6 +25,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
       <Link href="/staff/finance/deals" className="text-sm underline underline-offset-4">All deals</Link>
       <h1 className="mt-3 text-4xl"><span className="font-mono">{deal.reference}</span>{deal.voidedAt ? <span className="ml-3 rounded-full border border-danger/50 px-3 py-1 align-middle text-sm text-danger">Voided</span> : null}</h1>
       <p className="mt-1"><Link className="underline underline-offset-4" href={`/staff/properties/${deal.propertyId}`}>{d.propertyReference} {d.propertyTitle}</Link> · {deal.kind === "sale" ? "Sale" : deal.kind === "rent" ? "Rental" : "Lease"} · {deal.dealDate}</p>
+      <p className="mt-2 text-sm"><a className="underline underline-offset-4" href={`/staff/finance/deals/${deal.id}/invoice`}>Download the invoice (PDF)</a></p>
       {deal.voidedAt ? <p role="status" className="mt-3 rounded-md border border-danger/40 bg-white p-3 text-sm">Voided on {deal.voidedAt.toISOString().slice(0, 10)}. Reason: {deal.voidReason}</p> : null}
 
       <dl className="mt-6 grid gap-3 sm:grid-cols-4">
@@ -53,6 +54,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
             {d.payments.map((p) => (
               <li key={p.id} className="p-3 text-sm">
                 <p className={p.voidedAt ? "text-charcoal-soft line-through" : ""}>{m(p.amountMinor)} on {p.receivedOn} by {PAYMENT_METHOD_LABELS[p.method]}{p.reference ? `, ${p.reference}` : ""}</p>
+                <p className="mt-1"><a className="underline underline-offset-4" href={`/staff/finance/payments/${p.id}/receipt`}>Receipt {p.receiptNumber} (PDF)</a></p>
                 {p.voidedAt ? <p className="text-danger">Voided: {p.voidReason}</p> : manage ? <div className="mt-1"><VoidForm kind="payment" id={p.id} dealId={deal.id} what="payment" /></div> : null}
               </li>
             ))}

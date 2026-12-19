@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies, headers } from "next/headers";
+import { checkHuman } from "@/lib/security/turnstile";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -9,6 +10,7 @@ import { login } from "@/lib/auth/login";
 import { createSession, revokeSession } from "@/lib/auth/session";
 import { ACCOUNT_COOKIE, currentCustomerId } from "@/lib/auth/cookies";
 import { propertyIdByReference } from "@/lib/property/public";
+import { sendEmailConfirmation, confirmEmailToken } from "@/lib/customer/verify";
 import { CustomerError, changePassword, closeAccount, registerCustomer, saveProperty, unsaveProperty, updateProfile } from "@/lib/customer/service";
 
 export type AccState = { error?: string; ok?: string; values?: Record<string, string> } | undefined;
@@ -43,6 +45,8 @@ export async function signUpAction(_: AccState, f: FormData): Promise<AccState> 
   const password = String(f.get("password") ?? "");
   if (password !== String(f.get("password2") ?? "")) return { error: "The two passwords are not the same.", values };
   const m = await meta();
+  const human = await checkHuman(f, m.ip, "sign_up");
+  if (human) return { error: human, values };
   try {
     const { userId } = await registerCustomer(db, { name: values.name, email: values.email, phone: values.phone, password, consent: f.get("consent") === "yes" ? true : (false as unknown as true) }, { ip: m.ip });
     const s = await createSession(db, userId, m);
@@ -133,4 +137,21 @@ export async function closeAccountAction(_: AccState, f: FormData): Promise<AccS
   }
   (await cookies()).delete(ACCOUNT_COOKIE);
   redirect("/account/login?closed=1");
+}
+
+/** Sends the "confirm your email" link again for the signed-in customer. */
+export async function resendConfirmationAction(_: AccState): Promise<AccState> {
+  const id = await me();
+  try {
+    const sent = await sendEmailConfirmation(db, id);
+    return sent ? { ok: "We have sent a new link. Check your inbox and spam folder." } : { error: "We could not send another link just now. Please try again in an hour." };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Confirms an email from the link. A button press, not just opening the link, so email scanners that open links do not confirm by accident. */
+export async function confirmEmailAction(token: string, _: AccState): Promise<AccState> {
+  const ok = await confirmEmailToken(db, token);
+  return ok ? { ok: "Thank you. Your email address is confirmed." } : { error: "This link has expired or has already been used. Sign in and ask for a new one." };
 }

@@ -5,6 +5,7 @@ import { commissionPayments, commissionPayouts, dealSplits, deals, employees, en
 import { writeAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/rbac/access";
 import { COMMISSION_BASES, EXPENSE_CATEGORIES, MAX_MINOR, MONTH_RE, PAYMENT_METHODS, formatMoney } from "./constants";
+import { CURRENCIES } from "@/lib/locale";
 
 export class FinanceError extends Error {}
 export type Actor = { userId: string };
@@ -183,7 +184,7 @@ export async function voidDeal(db: Db, actor: Actor, dealId: string, why: string
 const expenseInput = z.object({
   category: z.enum(EXPENSE_CATEGORIES),
   amountMinor: money,
-  currency: z.enum(["GHS", "USD"]).default("GHS"),
+  currency: z.enum(CURRENCIES).default("GHS"),
   spentOn: pastDate,
   description: z.string().trim().min(3, "Say what the money was spent on.").max(300),
   propertyId: z.string().uuid().nullish(),

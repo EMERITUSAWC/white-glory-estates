@@ -2,6 +2,8 @@ import { desc, eq, inArray } from "drizzle-orm";
 import { verificationRecords } from "@/db/schema";
 import type { Db } from "@/db/client";
 import { FACT_STEPS, type CheckerType, type FactStep, type VerificationResult, type VerificationStep } from "./constants";
+import { formatCalendarDate, formatDate } from "@/lib/locale";
+import { t, type MessageKey } from "@/lib/i18n";
 
 export type VerificationRecord = typeof verificationRecords.$inferSelect;
 
@@ -43,25 +45,25 @@ export type PublicVerification = {
   items: { step: FactStep; label: string; detail: string }[];
 };
 
-const dateText = (d: Date | string) =>
-  (typeof d === "string" ? new Date(`${d}T12:00:00Z`) : d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Accra" });
+const dateText = (d: Date | string) => (typeof d === "string" ? formatCalendarDate(d) : formatDate(d, "long"));
 
-const CHECKER_PUBLIC: Record<CheckerType, string> = {
-  lawyer: "a licensed lawyer",
-  surveyor: "a licensed surveyor",
-  lands_commission: "the Lands Commission",
-  other_registry: "an official registry",
+const CHECKER_KEY: Record<CheckerType, MessageKey> = {
+  lawyer: "checker.lawyer",
+  surveyor: "checker.surveyor",
+  lands_commission: "checker.lands_commission",
+  other_registry: "checker.other_registry",
 };
 
 export function publicFromState(s: VerificationState): PublicVerification {
   const items: PublicVerification["items"] = [];
   const r = s.facts;
-  if (done(r.documents_received)) items.push({ step: "documents_received", label: "Documents received", detail: `We received documents for this property on ${dateText(r.documents_received!.performedAt)}.` });
-  if (done(r.documents_reviewed)) items.push({ step: "documents_reviewed", label: "Documents reviewed by our team", detail: `A member of our team read the documents on ${dateText(r.documents_reviewed!.performedAt)}. This is not a legal opinion.` });
-  if (done(r.inspected)) items.push({ step: "inspected", label: "Inspected by our team", detail: `Someone from our team visited the property on ${dateText(r.inspected!.eventDate ?? r.inspected!.performedAt)}.` });
+  if (done(r.documents_received)) items.push({ step: "documents_received", label: t("check.received"), detail: t("check.receivedDetail", { date: dateText(r.documents_received!.performedAt) }) });
+  if (done(r.documents_reviewed)) items.push({ step: "documents_reviewed", label: t("check.reviewed"), detail: t("check.reviewedDetail", { date: dateText(r.documents_reviewed!.performedAt) }) });
+  if (done(r.inspected)) items.push({ step: "inspected", label: t("check.inspected"), detail: t("check.inspectedDetail", { date: dateText(r.inspected!.eventDate ?? r.inspected!.performedAt) }) });
   if (done(r.independent_check)) {
     const c = r.independent_check!;
-    items.push({ step: "independent_check", label: "Independent legal or title check", detail: `${CHECKER_PUBLIC[c.checkerType as CheckerType] ?? "An outside professional"} reported on ${dateText(c.eventDate ?? c.performedAt)}.`.replace(/^./, (x) => x.toUpperCase()) });
+    const checker = t(CHECKER_KEY[c.checkerType as CheckerType] ?? "checker.other");
+    items.push({ step: "independent_check", label: t("check.independent"), detail: t("check.independentDetail", { checker, date: dateText(c.eventDate ?? c.performedAt) }) });
   }
   return { checkedByTeam: s.approvalStands, items };
 }

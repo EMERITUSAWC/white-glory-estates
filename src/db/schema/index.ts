@@ -7,3 +7,5 @@ export * from "./customer";
 export * from "./finance";
 export * from "./content";
 export * from "./twofactor";
+export * from "./notification";
+export * from "./tenancy";

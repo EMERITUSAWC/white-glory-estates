@@ -5,6 +5,7 @@ export function propertyToValues(p: typeof properties.$inferSelect): Record<stri
   const s = (v: unknown) => (v === null || v === undefined ? "" : String(v));
   const land = p.landDetails ?? {};
   return {
+    version: p.updatedAt.toISOString(),
     title: p.title,
     description: p.description,
     category: p.category,
@@ -17,6 +18,8 @@ export function propertyToValues(p: typeof properties.$inferSelect): Record<stri
     city: p.city,
     neighbourhood: p.neighbourhood,
     addressLine: p.addressLine,
+    latitude: s(p.latitude),
+    longitude: s(p.longitude),
     bedrooms: s(p.bedrooms),
     bathrooms: s(p.bathrooms),
     parkingSpaces: s(p.parkingSpaces),

@@ -20,6 +20,7 @@ import { getVerification, approvalGaps } from "@/lib/verification/service";
 import { CHECKER_LABELS, FACT_STEPS, STEP_LABELS, type CheckerType } from "@/lib/verification/constants";
 import { StatusForm } from "../StatusForm";
 import { changeStatusAction, featureAction, updatePropertyAction } from "../actions";
+import { currenciesFor, formatCalendarDate, formatDate } from "@/lib/locale";
 
 export const metadata = { title: "Property", robots: { index: false, follow: false } };
 
@@ -56,7 +57,7 @@ export default async function PropertyPage({ params, searchParams }: { params: P
       originalName: r.originalName,
       bytes: r.bytes,
       note: r.note,
-      uploadedAt: r.uploadedAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Accra" }),
+      uploadedAt: formatDate(r.uploadedAt, "long"),
       uploader: names.get(r.uploadedBy) ?? "a former employee",
     }));
   }
@@ -68,7 +69,7 @@ export default async function PropertyPage({ params, searchParams }: { params: P
     const who = ids.length ? await db.select({ id: employees.userId, name: employees.fullName }).from(employees).where(inArray(employees.userId, ids)) : [];
     const nm = new Map(who.map((w) => [w.id, w.name]));
     const by = (id: string) => nm.get(id) ?? "a former employee";
-    const day = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Accra" });
+    const day = (d: Date) => formatDate(d, "long");
     const steps: StepView[] = FACT_STEPS.map((step) => {
       const r = v.state.facts[step];
       if (!r) return { step, status: "none" };
@@ -78,7 +79,7 @@ export default async function PropertyPage({ params, searchParams }: { params: P
         when: day(r.performedAt),
         by: by(r.performedBy),
         note: r.note || undefined,
-        detail: [r.eventDate ? `dated ${day(new Date(`${r.eventDate}T12:00:00Z`))}` : "", r.checkerType ? `${CHECKER_LABELS[r.checkerType as CheckerType]}: ${r.checkerName ?? ""}${r.checkerRef ? ` (${r.checkerRef})` : ""}` : ""].filter(Boolean).join(" · ") || undefined,
+        detail: [r.eventDate ? `dated ${formatCalendarDate(r.eventDate)}` : "", r.checkerType ? `${CHECKER_LABELS[r.checkerType as CheckerType]}: ${r.checkerName ?? ""}${r.checkerRef ? ` (${r.checkerRef})` : ""}` : ""].filter(Boolean).join(" · ") || undefined,
       };
     });
     const d = v.state.decision;
@@ -89,7 +90,7 @@ export default async function PropertyPage({ params, searchParams }: { params: P
       history: v.records.map((r) => ({
         id: r.id,
         text: r.step === "decision" ? `Decision: ${r.result.replace("_", " ")}` : `${STEP_LABELS[r.step]}: ${r.result === "completed" ? "done" : r.result.replace("_", " ")}`,
-        when: r.performedAt.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Accra" }),
+        when: formatDate(r.performedAt, "shortTime"),
         by: by(r.performedBy),
         note: r.note,
       })),
@@ -117,7 +118,7 @@ export default async function PropertyPage({ params, searchParams }: { params: P
 
         <div className="mt-8">
           {canEdit ? (
-            <PropertyForm action={updatePropertyAction.bind(null, p.id)} initial={propertyToValues(p)} agents={agents} submitLabel="Save changes" />
+            <PropertyForm action={updatePropertyAction.bind(null, p.id)} initial={propertyToValues(p)} agents={agents} submitLabel="Save changes" currencies={currenciesFor(p.currency)} />
           ) : (
             <p className="text-sm text-charcoal-soft">Your role can view this property but not edit it.</p>
           )}

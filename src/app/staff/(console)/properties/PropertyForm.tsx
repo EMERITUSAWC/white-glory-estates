@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { CATEGORIES, CURRENCIES, FURNISHING, PROPERTY_TYPES, REGIONS, RENT_PERIODS } from "@/lib/property/constants";
+import { CATEGORIES, FURNISHING, PROPERTY_TYPES, REGIONS, RENT_PERIODS } from "@/lib/property/constants";
+import { currencyOptionLabel } from "@/lib/locale";
 import { LISTING_TYPES } from "@/lib/property/lifecycle";
 import { btn, field, label } from "@/components/ui";
 import type { FormState } from "./actions";
@@ -13,11 +14,13 @@ export function PropertyForm({
   initial,
   agents,
   submitLabel,
+  currencies,
 }: {
   action: (s: FormState, f: FormData) => Promise<FormState>;
   initial: Record<string, string>;
   agents: { userId: string; name: string }[];
   submitLabel: string;
+  currencies: string[];
 }) {
   const [state, run, pending] = useActionState(action, undefined);
   const v = { ...initial, ...(state?.values ?? {}) };
@@ -29,6 +32,8 @@ export function PropertyForm({
 
   return (
     <form action={run} key={k} className="space-y-8" noValidate>
+      {/* The version the page was opened with. Taken from the page, not the last answer, so a successful save moves it on. */}
+      {initial.version ? <input type="hidden" name="version" value={initial.version} readOnly /> : null}
       {state?.error ? <p role="alert" className="rounded-md border border-danger/40 bg-white px-4 py-3 text-sm text-danger">{state.error}</p> : null}
       {state?.ok ? <p role="status" className="rounded-md border border-forest-700/30 bg-forest-100 px-4 py-3 text-sm">{state.ok}</p> : null}
 
@@ -57,7 +62,7 @@ export function PropertyForm({
             <input name="price" inputMode="decimal" defaultValue={v.price} className={field} placeholder="e.g. 2500000" />
           </label>
           <label className={label}>Currency
-            <select name="currency" defaultValue={v.currency || "GHS"} className={field}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
+            <select name="currency" defaultValue={v.currency || currencies[0]} className={field}>{currencies.map((c) => <option key={c} value={c}>{currencyOptionLabel(c)}</option>)}</select>
           </label>
         </div>
         {listing !== "sale" ? (
@@ -87,6 +92,13 @@ export function PropertyForm({
         <label className={label}>Street or landmark
           <input name="addressLine" defaultValue={v.addressLine} className={field} />
           <span className="mt-1 block text-xs text-charcoal-soft">Internal. It is not shown on the public site.</span>
+        </label>
+        <label className={label}>Latitude
+          <input name="latitude" defaultValue={v.latitude} inputMode="decimal" placeholder="5.6037" className={field} />
+        </label>
+        <label className={label}>Longitude
+          <input name="longitude" defaultValue={v.longitude} inputMode="decimal" placeholder="-0.1870" className={field} />
+          <span className="mt-1 block text-xs text-charcoal-soft">Optional. The public map shows only the area, to about 1 km, never the exact spot.</span>
         </label>
       </fieldset>
 

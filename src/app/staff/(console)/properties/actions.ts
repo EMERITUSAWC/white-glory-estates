@@ -7,6 +7,7 @@ import { currentUserId } from "@/lib/auth/cookies";
 import { PermissionDenied } from "@/lib/rbac/access";
 import { assignAgent, changeStatus, createProperty, PropertyError, setFeatured, updateProperty, type PropertyInput } from "@/lib/property/service";
 import { PROPERTY_STATUSES, type PropertyStatus } from "@/lib/property/lifecycle";
+import { defaultCurrency } from "@/lib/locale";
 
 export type FormState = { error?: string; ok?: string; values?: Record<string, string> } | undefined;
 
@@ -29,6 +30,12 @@ const int = (f: FormData, k: string) => {
   return v === "" ? null : Number.isFinite(Number(v)) ? Math.round(Number(v)) : null;
 };
 
+/** A map coordinate typed by staff. Empty means none; anything that is not a number is passed on so the check can reject it. */
+function coord(f: FormData, key: string): number | null {
+  const v = text(f, key).replace(",", ".");
+  return v === "" ? null : Number(v);
+}
+
 function readProperty(f: FormData): PropertyInput & { agentUserId: string | null } {
   const priceText = text(f, "price").replace(/[,\s]/g, "");
   const price = priceText === "" ? null : Math.round(Number(priceText) * 100);
@@ -39,12 +46,14 @@ function readProperty(f: FormData): PropertyInput & { agentUserId: string | null
     propertyType: text(f, "propertyType"),
     listingType: text(f, "listingType") as PropertyInput["listingType"],
     priceMinor: price !== null && Number.isFinite(price) ? price : null,
-    currency: (text(f, "currency") || "GHS") as PropertyInput["currency"],
+    currency: (text(f, "currency") || defaultCurrency()) as PropertyInput["currency"],
     rentPeriod: (text(f, "rentPeriod") || null) as PropertyInput["rentPeriod"],
     region: text(f, "region") as PropertyInput["region"],
     city: text(f, "city"),
     neighbourhood: text(f, "neighbourhood"),
     addressLine: text(f, "addressLine"),
+    latitude: coord(f, "latitude"),
+    longitude: coord(f, "longitude"),
     bedrooms: int(f, "bedrooms"),
     bathrooms: int(f, "bathrooms"),
     parkingSpaces: int(f, "parkingSpaces"),
@@ -77,7 +86,7 @@ export async function updatePropertyAction(id: string, _: FormState, f: FormData
   const a = await actor();
   try {
     const { agentUserId, ...rest } = readProperty(f);
-    await updateProperty(db, a, id, rest);
+    await updateProperty(db, a, id, rest, { expectedVersion: text(f, "version") || undefined });
     if (f.has("agentUserId")) await assignAgent(db, a, id, agentUserId);
   } catch (e) {
     return fail(e, raw(f));

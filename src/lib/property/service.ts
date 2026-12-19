@@ -35,6 +35,8 @@ export const propertyFields = z.object({
   city: z.string().trim().max(80).default(""),
   neighbourhood: z.string().trim().max(80).default(""),
   addressLine: z.string().trim().max(200).default(""),
+  latitude: z.number({ error: "Latitude must be a number, like 5.6037." }).min(-90, "Latitude must be between -90 and 90.").max(90, "Latitude must be between -90 and 90.").nullable().optional(),
+  longitude: z.number({ error: "Longitude must be a number, like -0.1870." }).min(-180, "Longitude must be between -180 and 180.").max(180, "Longitude must be between -180 and 180.").nullable().optional(),
   bedrooms: optInt,
   bathrooms: optInt,
   parkingSpaces: optInt,
@@ -53,6 +55,7 @@ function checked(input: PropertyInput) {
   if (!PROPERTY_TYPES[d.category].some((t) => t.value === d.propertyType)) {
     throw new PropertyError("That property type does not belong to the chosen category.");
   }
+  if ((d.latitude == null) !== (d.longitude == null)) throw new PropertyError("Give both latitude and longitude, or leave both empty.");
   if (d.listingType === "rent" && d.priceMinor && !d.rentPeriod) throw new PropertyError("Say whether the rent is per month, quarter or year.");
   return d;
 }
@@ -105,21 +108,36 @@ export async function createProperty(db: Db, actor: Actor, input: PropertyInput 
   return row;
 }
 
-export async function updateProperty(db: Db, actor: Actor, id: string, patch: Partial<PropertyInput>) {
+export const EDITED_BY_SOMEONE_ELSE =
+  "Someone else saved changes to this property after you opened it, so nothing was saved. Reload the page to see their changes, then make yours again.";
+
+/**
+ * Edits a property. Pass `expectedVersion` (the updatedAt the form was opened with, as an ISO string) to refuse the save
+ * when anyone changed the property in between, so two people editing at once cannot silently undo each other.
+ */
+export async function updateProperty(db: Db, actor: Actor, id: string, patch: Partial<PropertyInput>, opts: { expectedVersion?: string } = {}) {
   await requirePermission(db, actor, "property.edit", "property");
-  const [current] = await db.select().from(properties).where(eq(properties.id, id));
-  if (!current) throw new PropertyError("Property not found.");
-  const merged = checked({ ...(current as unknown as PropertyInput), ...patch });
-  const changed: Record<string, { from: unknown; to: unknown }> = {};
-  for (const [k, v] of Object.entries(merged)) {
-    const before = (current as Record<string, unknown>)[k];
-    if (JSON.stringify(before ?? null) !== JSON.stringify(v ?? null)) changed[k] = { from: before ?? null, to: v ?? null };
-  }
-  if (!Object.keys(changed).length) return current;
-  if (isRemovedFromActiveListings(current.status) && ("priceMinor" in changed || "listingType" in changed)) {
-    throw new PropertyError("Restore this property before changing its price or listing type.");
-  }
-  const [row] = await db.update(properties).set({ ...merged, updatedAt: new Date() }).where(eq(properties.id, id)).returning();
+  const expected = opts.expectedVersion ? Date.parse(opts.expectedVersion) : null;
+  if (opts.expectedVersion && !Number.isFinite(expected)) throw new PropertyError(EDITED_BY_SOMEONE_ELSE);
+  const result = await db.transaction(async (tx) => {
+    const [current] = await tx.select().from(properties).where(eq(properties.id, id)).for("update");
+    if (!current) throw new PropertyError("Property not found.");
+    if (expected !== null && current.updatedAt.getTime() !== expected) throw new PropertyError(EDITED_BY_SOMEONE_ELSE);
+    const merged = checked({ ...(current as unknown as PropertyInput), ...patch });
+    const changed: Record<string, { from: unknown; to: unknown }> = {};
+    for (const [k, v] of Object.entries(merged)) {
+      const before = (current as Record<string, unknown>)[k];
+      if (JSON.stringify(before ?? null) !== JSON.stringify(v ?? null)) changed[k] = { from: before ?? null, to: v ?? null };
+    }
+    if (!Object.keys(changed).length) return { row: current, changed };
+    if (isRemovedFromActiveListings(current.status) && ("priceMinor" in changed || "listingType" in changed)) {
+      throw new PropertyError("Restore this property before changing its price or listing type.");
+    }
+    const [row] = await tx.update(properties).set({ ...merged, updatedAt: new Date() }).where(eq(properties.id, id)).returning();
+    return { row, changed };
+  });
+  const { row, changed } = result;
+  if (!Object.keys(changed).length) return row;
   await writeAudit(db, {
     actorUserId: actor.userId,
     action: "priceMinor" in changed ? "property.price_changed" : "property.edited",

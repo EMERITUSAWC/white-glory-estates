@@ -127,6 +127,55 @@
       "when": 1796676273767,
       "tag": "0017_staff_password_change",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796676873767,
+      "tag": "0018_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796676873768,
+      "tag": "0019_notifications_protect",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796677473768,
+      "tag": "0020_more_currencies",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796678073768,
+      "tag": "0021_email_verification",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796678673768,
+      "tag": "0022_property_location",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796679273768,
+      "tag": "0023_receipt_numbers",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796679873768,
+      "tag": "0024_tenancies",
+      "breakpoints": true
     }
   ]
 }

@@ -7,6 +7,8 @@ import type { ListingType } from "@/lib/property/lifecycle";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { SearchForm } from "@/components/site/SearchForm";
 import { Pagination } from "@/components/site/Pagination";
+import { formatNumber } from "@/lib/locale";
+import { t } from "@/lib/i18n";
 
 type Raw = Record<string, string | string[] | undefined>;
 
@@ -68,19 +70,19 @@ export async function Results({ raw, base, heading, intro, fixed }: { raw: Raw; 
   toggle.delete("page");
   return (
     <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
-      <h1 className="text-4xl text-forest-800 sm:text-5xl">{closed ? "Recently sold and let" : heading}</h1>
-      <p className="mt-3 max-w-2xl text-charcoal-soft">{closed ? "Properties we have recently sold, rented or leased. They are shown so you can see the kind of homes and land we handle." : intro}</p>
+      <h1 className="text-4xl text-forest-800 sm:text-5xl">{closed ? t("results.recent") : heading}</h1>
+      <p className="mt-3 max-w-2xl text-charcoal-soft">{closed ? t("results.recentIntro") : intro}</p>
       <div className="mt-8">
         <SearchForm f={f} action={base} />
       </div>
       <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
         <p aria-live="polite" className="text-charcoal-soft">
-          {r.total === 0 ? "No properties found" : `${r.total.toLocaleString("en-GB")} ${r.total === 1 ? "property" : "properties"}`}
+          {r.total === 0 ? t("results.none") : t("results.count", { n: r.total, count: formatNumber(r.total) })}
         </p>
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Sort results">
-          {sortLink("newest", "Newest")}
-          {sortLink("price_low", "Price: low to high")}
-          {sortLink("price_high", "Price: high to low")}
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("results.sortLabel")}>
+          {sortLink("newest", t("results.newest"))}
+          {sortLink("price_low", t("results.priceLow"))}
+          {sortLink("price_high", t("results.priceHigh"))}
         </div>
       </div>
       {r.items.length > 0 ? (
@@ -91,17 +93,17 @@ export async function Results({ raw, base, heading, intro, fixed }: { raw: Raw; 
         </ul>
       ) : (
         <div className="mt-6 rounded-lg border border-line bg-ivory-deep p-8">
-          <h2 className="text-2xl text-forest-800">{Object.keys(params).length ? "Nothing matches that search yet" : closed ? "Nothing has been completed yet" : "No properties are listed right now"}</h2>
+          <h2 className="text-2xl text-forest-800">{Object.keys(params).length ? t("results.noMatchTitle") : closed ? t("results.noneDoneTitle") : t("results.noneListedTitle")}</h2>
           <p className="mt-2 max-w-xl text-charcoal-soft">
-            {Object.keys(params).length ? "Try a wider price range, a different region, or clear the search to see everything." : "New properties are added as our team checks them. Please come back soon."}
+            {Object.keys(params).length ? t("results.noMatchText") : t("results.noneText")}
           </p>
-          {Object.keys(params).length > 0 && <Link href={base} className="mt-4 inline-block underline">Clear search</Link>}
+          {Object.keys(params).length > 0 && <Link href={base} className="mt-4 inline-block underline">{t("results.clear")}</Link>}
         </div>
       )}
       <Pagination base={base} params={params} page={r.page} pages={r.pages} />
       <p className="mt-10 text-sm">
         <Link className="underline underline-offset-4" href={`${base}${toggle.toString() ? `?${toggle}` : ""}`}>
-          {closed ? "Back to properties you can enquire about" : "See recently sold and let properties"}
+          {closed ? t("results.backToLive") : t("results.seeRecent")}
         </Link>
       </p>
     </div>

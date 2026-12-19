@@ -8,10 +8,13 @@ import { APPOINTMENT_LABELS, CONTACT_LABELS, ENQUIRY_FLOW, ENQUIRY_STATUS_LABELS
 import { isClosedDeal, isPubliclyVisible } from "@/lib/property/lifecycle";
 import { whatsappLink } from "@/lib/site";
 import { EnquiryActions, ViewingButtons } from "./EnquiryActions";
+import { formatDate } from "@/lib/locale";
+import { notificationsFor } from "@/lib/notify/outbox";
+import { MESSAGE_STATUS_LABELS, TEMPLATE_LABELS, CHANNEL_LABELS } from "@/lib/notify/labels";
 
 export const metadata = { title: "Enquiry", robots: { index: false, follow: false } };
 
-const when = (d: Date) => d.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Accra" });
+const when = (d: Date) => formatDate(d, "shortTime");
 
 export default async function EnquiryPage({ params }: { params: Promise<{ id: string }> }) {
   const me = await requireStaff("enquiry.view");
@@ -20,6 +23,7 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
   const e = await getEnquiry(db, me, id);
   if (!e) notFound();
   const people = await listAgents(db);
+  const messages = await notificationsFor(db, "enquiry", e.id);
   const open = OPEN_ENQUIRY_STATUSES.includes(e.status);
   const canManage = me.perms.has("enquiry.manage");
   const moves = canManage ? ENQUIRY_FLOW[e.status] : [];
@@ -69,6 +73,20 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
                   <p className="font-medium">{when(a.scheduledAt)} · {a.durationMinutes} minutes · {APPOINTMENT_LABELS[a.status]}</p>
                   <p className="text-charcoal-soft">Taken by {a.agentName ?? "a former employee"}{a.note ? ` · ${a.note}` : ""}{a.cancelReason ? ` · Cancelled: ${a.cancelReason}` : ""}</p>
                   {a.status === "scheduled" && me.perms.has("appointment.manage") ? <ViewingButtons appointmentId={a.id} enquiryId={e.id} started={hasStarted(a.scheduledAt)} /> : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="mt-10" aria-labelledby="msg-h">
+          <h2 id="msg-h" className="text-2xl">Messages</h2>
+          {messages.length === 0 ? <p className="mt-2 text-sm text-charcoal-soft">No messages sent about this enquiry.</p> : (
+            <ul className="mt-3 space-y-2 text-sm">
+              {messages.map((m) => (
+                <li key={m.id} className="rounded-md border border-line bg-ivory px-4 py-2">
+                  <span className="font-medium">{TEMPLATE_LABELS[m.template] ?? m.template}</span>
+                  <span className="text-charcoal-soft"> · {CHANNEL_LABELS[m.channel]} · {MESSAGE_STATUS_LABELS[m.status]}{m.sentAt ? ` ${when(m.sentAt)}` : ` · queued ${when(m.createdAt)}`}{m.status === "failed" && m.lastError ? ` (${m.lastError})` : ""}</span>
                 </li>
               ))}
             </ul>

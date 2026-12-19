@@ -24,7 +24,7 @@ describe("buildCsp", () => {
     expect(csp).toContain("form-action 'self'");
   });
   it("allows only the two video players as frames", () => {
-    expect(directive(buildCsp({ nonce: "n" }), "frame-src")).toBe("frame-src https://www.youtube-nocookie.com https://player.vimeo.com");
+    expect(directive(buildCsp({ nonce: "n" }), "frame-src")).toBe("frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.openstreetmap.org");
   });
   it("adds the media host to images and media, and ignores a value that is not a web address", () => {
     const csp = buildCsp({ nonce: "n", mediaBaseUrl: "https://media.example.com/some/path" });

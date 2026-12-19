@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { db, pool } from "@/db/client";
 import { auditLog, properties, propertyStatusHistory } from "@/db/schema";
 import { PermissionDenied } from "@/lib/rbac/access";
-import { assignAgent, changeStatus, createProperty, getProperty, listProperties, PropertyError, setFeatured, updateProperty } from "@/lib/property/service";
+import { assignAgent, changeStatus, createProperty, EDITED_BY_SOMEONE_ELSE, getProperty, listProperties, PropertyError, setFeatured, updateProperty } from "@/lib/property/service";
 import { addFakePhoto, makeEmployee } from "./helpers";
 
 const base = {
@@ -203,5 +203,57 @@ describe("agents, price audit and search", () => {
     const wild = await listProperties(db, admin, { q: "%" });
     expect(wild.total).toBe(0);
     await expect(listProperties(db, finance, { q: "x" })).resolves.toBeDefined();
+  });
+});
+
+describe("two people editing at once", () => {
+  it("saves when nobody else changed the property since the form was opened", async () => {
+    const p = await createProperty(db, admin, base);
+    // A brand new row carries the database clock, which is finer than JavaScript's. That must still match.
+    const edited = await updateProperty(db, admin, p.id, { title: "First edit of a newly made property" }, { expectedVersion: p.updatedAt.toISOString() });
+    expect(edited.title).toBe("First edit of a newly made property");
+  });
+  it("refuses a save from a form opened before someone else's save", async () => {
+    const p = await createProperty(db, admin, base);
+    const opened = p.updatedAt.toISOString();
+    await updateProperty(db, admin, p.id, { title: "Colleague changed the title first" }, { expectedVersion: opened });
+    await expect(updateProperty(db, admin, p.id, { title: "My older change" }, { expectedVersion: opened })).rejects.toThrow(EDITED_BY_SOMEONE_ELSE);
+    const [row] = await db.select().from(properties).where(eq(properties.id, p.id));
+    expect(row.title).toBe("Colleague changed the title first");
+  });
+  it("two saves from the same opened form at the same moment: only one lands", async () => {
+    const p = await createProperty(db, admin, base);
+    const opened = p.updatedAt.toISOString();
+    const r = await Promise.allSettled([
+      updateProperty(db, admin, p.id, { title: "Parallel save number one here" }, { expectedVersion: opened }),
+      updateProperty(db, admin, p.id, { title: "Parallel save number two here" }, { expectedVersion: opened }),
+    ]);
+    expect(r.filter((x) => x.status === "fulfilled")).toHaveLength(1);
+  });
+  it("a nonsense version is refused rather than ignored", async () => {
+    const p = await createProperty(db, admin, base);
+    await expect(updateProperty(db, admin, p.id, { title: "Should not save this title" }, { expectedVersion: "yesterday" })).rejects.toThrow(PropertyError);
+  });
+});
+
+describe("map location", () => {
+  it("needs both latitude and longitude, or neither", async () => {
+    await expect(createProperty(db, admin, { ...base, latitude: 5.6 })).rejects.toThrow(PropertyError);
+    await expect(createProperty(db, admin, { ...base, longitude: -0.18 })).rejects.toThrow(PropertyError);
+    const p = await createProperty(db, admin, { ...base, latitude: 5.6037, longitude: -0.187 });
+    expect(p.latitude).toBe(5.6037);
+    expect(p.longitude).toBe(-0.187);
+  });
+
+  it("refuses places that cannot exist", async () => {
+    await expect(createProperty(db, admin, { ...base, latitude: 95, longitude: 0 })).rejects.toThrow(PropertyError);
+    await expect(createProperty(db, admin, { ...base, latitude: 0, longitude: 200 })).rejects.toThrow(PropertyError);
+    await expect(createProperty(db, admin, { ...base, latitude: Number.NaN, longitude: 0 })).rejects.toThrow(PropertyError);
+  });
+
+  it("can clear a location again", async () => {
+    const p = await createProperty(db, admin, { ...base, latitude: 5.6, longitude: -0.2 });
+    const cleared = await updateProperty(db, admin, p.id, { latitude: null, longitude: null });
+    expect(cleared.latitude).toBeNull();
   });
 });

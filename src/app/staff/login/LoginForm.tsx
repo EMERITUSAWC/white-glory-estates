@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { signIn } from "./actions";
 
-export function LoginForm() {
+export function LoginForm({ canReset = false }: { canReset?: boolean }) {
   const [state, action, pending] = useActionState(signIn, undefined);
   return (
     <form action={action} className="mt-6 space-y-4" noValidate>
@@ -21,6 +22,7 @@ export function LoginForm() {
       <button disabled={pending} className="w-full rounded-md bg-forest-800 px-4 py-3 font-medium text-ivory hover:bg-forest-700 disabled:opacity-60">
         {pending ? "Signing in" : "Sign in"}
       </button>
+      {canReset ? <p className="text-sm"><Link className="underline underline-offset-4" href="/staff/forgot">Forgot your password?</Link></p> : null}
     </form>
   );
 }

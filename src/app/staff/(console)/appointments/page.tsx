@@ -3,6 +3,7 @@ import { db } from "@/db/client";
 import { requireStaff } from "@/lib/auth/staff";
 import { listAppointments } from "@/lib/enquiry/service";
 import { APPOINTMENT_LABELS } from "@/lib/enquiry/constants";
+import { formatDate, timeZoneLabel } from "@/lib/locale";
 
 export const metadata = { title: "Viewings", robots: { index: false, follow: false } };
 
@@ -13,7 +14,7 @@ const TABS = [
 ] as const;
 type Scope = (typeof TABS)[number]["key"];
 
-const when = (d: Date) => d.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Accra" });
+const when = (d: Date) => formatDate(d, "weekdayTime");
 
 export default async function Appointments({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const me = await requireStaff("enquiry.view");
@@ -23,7 +24,7 @@ export default async function Appointments({ searchParams }: { searchParams: Pro
   return (
     <main className="mx-auto max-w-6xl px-6 py-8">
       <h1 className="text-4xl">Viewings</h1>
-      <p className="mt-1 text-charcoal-soft">Property viewings booked for customers. Times are Accra time.</p>
+      <p className="mt-1 text-charcoal-soft">Property viewings booked for customers. Times are {timeZoneLabel()}.</p>
       <nav aria-label="Filter" className="mt-6 flex flex-wrap gap-2">
         {TABS.map((t) => (
           <Link key={t.key} href={`/staff/appointments?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined} className="rounded-full border border-line px-4 py-1.5 text-sm hover:bg-forest-100 aria-[current=page]:bg-forest-800 aria-[current=page]:text-ivory">
